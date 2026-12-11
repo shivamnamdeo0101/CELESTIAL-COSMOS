@@ -144,6 +144,11 @@
     .wheel-circle { fill: none; stroke: #8797b218; stroke-width: .8; }
     .wheel-circle.outer { stroke: #b89a6528; }
     .wheel-circle.inner { stroke: #8797b21e; }
+    .nak-lord-orbit { fill: none; stroke: #a7b6d04a; stroke-width: .9; }
+    .nak-lord-sector { stroke: #b7c5df50; stroke-width: .65; }
+    .nak-lord-sector.active { stroke: #fff0c4; stroke-width: 1.8; }
+    .house-lord-sector { stroke: #e9bd7380; stroke-width: .8; pointer-events: all; cursor: pointer; }
+    .house-lord-sector:hover, .house-lord-sector.active { stroke: #fff0c4; stroke-width: 1.8; }
     .planet-orbit { fill: none; stroke: #94a5c51a; stroke-width: .8; stroke-dasharray: 1.5 3.5; }
     .planet-orbit.selected { stroke: #e9bd7380; stroke-width: 1.2; stroke-dasharray: 2 3; }
     .pada-hover-cone { opacity: .34; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; filter: drop-shadow(0 0 8px currentColor); pointer-events: none; animation: pada-glow 1.8s ease-in-out infinite alternate; }
@@ -166,6 +171,11 @@
     .rashi-divider.active { stroke: var(--gold); stroke-width: 1.5; filter: drop-shadow(0 0 3px #e9bd73); }
     .ring-label { fill: #77839a; font: 9px var(--mono); text-anchor: middle; dominant-baseline: middle; }
     .ring-label { pointer-events: all; cursor: pointer; }
+    .nak-lord-label { font: 7.2px var(--sans); font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #090d17; stroke-width: 2px; stroke-linejoin: round; pointer-events: none; }
+    .nak-lord-label.active { font-size: 8px; fill: #fff0c4 !important; }
+    .nak-lord-title { fill: #e4d1a5; font: 7px var(--mono); font-weight: 600; text-anchor: middle; dominant-baseline: middle; letter-spacing: .06em; paint-order: stroke; stroke: #080d17; stroke-width: 2px; }
+    .house-lord-label { fill: #f0d7a4; font: 9px var(--sans); font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #080d17; stroke-width: 2.4px; stroke-linejoin: round; pointer-events: none; }
+    .house-lord-label.active { fill: #fff0c4; font-size: 10px; }
     .rashi-label, .degree-label, .planet-marker-name, .planet-marker-label { pointer-events: none; }
     .ring-label.active { fill: #f2d49a; font-weight: 500; filter: drop-shadow(0 0 5px #e9bd73a6); }
     .rashi-label { fill: #919db2; font: 10px var(--sans); font-variant-emoji: text; text-anchor: middle; dominant-baseline: middle; }
@@ -359,8 +369,11 @@
     .relation-line { fill: none; stroke: #e9bd73; stroke-width: 1.1; stroke-dasharray: 4 5; opacity: .8; pointer-events: none; animation: relation-flow 2.4s linear infinite; }
     .relation-line.aspect { stroke: #a99aff; }
     .relation-line.lord { stroke: #80d5ca; }
+    .relation-line.rashi-lord { stroke: #70cfc0; }
+    .relation-line.nakshatra-lord { stroke: #76aee8; }
     .relation-line.conjunction { stroke: #f5a982; }
     .relation-line.occupant { stroke: #f5a982; }
+    .relation-label-text { fill: #f5f7fc; font: 6.5px var(--sans); font-weight: 600; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #080d17; stroke-width: 2.4px; stroke-linejoin: round; pointer-events: none; }
     @keyframes relation-flow { to { stroke-dashoffset: -18; } }
     .house-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 12px 13px; }
     .house-item { border: 1px solid #9aabc916; border-radius: 7px; padding: 8px; min-width: 0; cursor: pointer; }
@@ -536,7 +549,7 @@
         </div>
         <div class="universe sky-night" id="universeStage">
           <canvas id="universe" aria-label="Interactive three-dimensional geocentric sky" data-i18n-aria="canvasLabel"></canvas>
-          <svg class="zodiac-wheel" id="zodiacWheel" viewBox="0 0 500 500" aria-label="Rashi, Nakshatra, and Pada celestial rings" data-i18n-aria="wheelLabel"></svg>
+          <svg class="zodiac-wheel" id="zodiacWheel" viewBox="-75 -75 650 650" aria-label="Rashi, Nakshatra, and Pada celestial rings" data-i18n-aria="wheelLabel"></svg>
           <div class="earth-label" aria-hidden="true">EARTH · पृथ्वी</div>
           <div class="planet-tooltip" id="planetTooltip" role="tooltip" aria-live="polite"></div>
           <div class="legend" id="planetLegend"></div>
@@ -1287,6 +1300,12 @@
           <filter id="twilightBlur" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="3"/></filter>
         </defs>
         <circle cx="250" cy="250" r="245" class="day-night-track"/>
+        <circle cx="250" cy="250" r="246" class="nak-lord-orbit"/>
+        <circle cx="250" cy="250" r="282" class="nak-lord-orbit"/>
+        <circle cx="250" cy="250" r="286" class="nak-lord-orbit"/>
+        <circle cx="250" cy="250" r="322" class="nak-lord-orbit"/>
+        <text x="250" y="-19" class="nak-lord-title">${localized("NAKSHATRA LORDS","नक्षत्र स्वामी")}</text>
+        <text x="250" y="-56" class="nak-lord-title">${localized("HOUSE LORDS","भावेश")}</text>
         <circle cx="250" cy="250" r="238" class="wheel-circle outer"/>
         <circle cx="250" cy="250" r="207" class="wheel-circle"/>
         <circle cx="250" cy="250" r="185" class="wheel-circle inner"/>
@@ -1320,43 +1339,81 @@
             markup+=`<text x="${numberX}" y="${numberY}" class="house-number">${house.number}</text>`;
           });
         }
+        const relationLabelBoxes=[];
+        const relationLabelFractions=[-.4,-.25,-.1,...Array.from({length:19},(_,index)=>(index+1)/20),1.1,1.25,1.4];
+        const relationPlanetPoints=positions.map(planet=>{
+          const [x,y]=p(planet.longitude,planetOrbitRadius(planet.id));
+          return {x,y,r:planet.id==="Sun"?11:9};
+        });
+        const addRelationLine=(x1,y1,x2,y2,kind,label)=>{
+          const dx=x2-x1,dy=y2-y1;
+          const width=Math.min(190,Math.max(34,label.length*3.6+8)),height=11;
+          let angle=Math.atan2(dy,dx)*180/Math.PI;
+          if(angle>90)angle-=180;
+          else if(angle< -90)angle+=180;
+          const radians=angle*Math.PI/180,cos=Math.abs(Math.cos(radians)),sin=Math.abs(Math.sin(radians));
+          const boxWidth=width*cos+height*sin,boxHeight=width*sin+height*cos;
+          let chosen=null,bestScore=Infinity;
+          for(const fraction of relationLabelFractions) {
+            const x=x1+dx*fraction,y=y1+dy*fraction;
+            const box={left:x-boxWidth/2,right:x+boxWidth/2,top:y-boxHeight/2,bottom:y+boxHeight/2};
+            const outside=box.left<8||box.right>492||box.top<8||box.bottom>492;
+            const overlapsBox=relationLabelBoxes.some(other=>box.left<other.right+5&&box.right>other.left-5&&box.top<other.bottom+5&&box.bottom>other.top-5);
+            const overlapsPlanet=relationPlanetPoints.some(point=>x+boxWidth/2>point.x-point.r&&x-boxWidth/2<point.x+point.r&&y+boxHeight/2>point.y-point.r&&y-boxHeight/2<point.y+point.r);
+            const score=(outside?1000:0)+(overlapsBox?400:0)+(overlapsPlanet?300:0)+Math.abs(fraction-.5);
+            if(score<bestScore){bestScore=score;chosen={x,y,box,fraction};}
+            if(!outside&&!overlapsBox&&!overlapsPlanet){bestScore=0;chosen={x,y,box,fraction};break;}
+          }
+          if(!chosen||bestScore>=400)return;
+          relationLabelBoxes.push(chosen.box);
+          const lineStart=Math.min(0,chosen.fraction);
+          markup+=`<line class="relation-line ${kind}" x1="${x1+dx*lineStart}" y1="${y1+dy*lineStart}" x2="${x2}" y2="${y2}"/>
+            <g class="relation-label" aria-label="${label}" transform="translate(${chosen.x} ${chosen.y}) rotate(${angle})"><title>${label}</title><text class="relation-label-text">${label}</text></g>`;
+        };
         if(hoveredPlanet&&currentHouses) {
           const sourceHouse=currentHouses.planetHouses.get(hoveredPlanet.id);
           const sourcePoint=p(hoveredPlanet.longitude,planetOrbitRadius(hoveredPlanet.id));
           const housePoint=(number)=>p((currentHouses.houses[number-1].signIndex*30)+15,188);
-          const lineToHouse=(number,kind)=>{
-            const [x,y]=housePoint(number);
-            markup+=`<line class="relation-line ${kind}" x1="${sourcePoint[0]}" y1="${sourcePoint[1]}" x2="${x}" y2="${y}"/>`;
+          const houseDescription=number=>{
+            const house=currentHouses.houses[number-1];
+            return localized(`H${number} ${rashiName(house.signIndex)}`,`भाव ${number} ${rashiName(house.signIndex)}`);
           };
-          lineToHouse(sourceHouse,"occupant");
+          const lineToHouse=(number,kind,label)=>{
+            const [x,y]=housePoint(number);
+            addRelationLine(sourcePoint[0],sourcePoint[1],x,y,kind,label);
+          };
+          lineToHouse(sourceHouse,"occupant",localized(`Occupies · ${houseDescription(sourceHouse)}`,`स्थित · ${houseDescription(sourceHouse)}`));
           const own=currentHouses.houses.filter(house=>house.lordId===hoveredPlanet.id);
-          own.forEach(house=>lineToHouse(house.number,"lord"));
-          planetAspectHouses(hoveredPlanet.id,sourceHouse).forEach(number=>lineToHouse(number,"aspect"));
-          [rashiLords[hoveredPlanet.details.signIndex],nakshatraLords[hoveredPlanet.details.nakIndex%9]].forEach(id=>{
-            if(id===hoveredPlanet.id)return;
+          own.forEach(house=>lineToHouse(house.number,"lord",localized(`Owns · ${houseDescription(house.number)}`,`स्वामी · ${houseDescription(house.number)}`)));
+          planetAspectHouses(hoveredPlanet.id,sourceHouse).forEach(number=>lineToHouse(number,"aspect",localized(`Aspect → ${houseDescription(number)}`,`दृष्टि → ${houseDescription(number)}`)));
+          const lordRelations=[
+            {id:rashiLords[hoveredPlanet.details.signIndex],kind:"rashi-lord",label:localized("Rashi","राशि")},
+            {id:nakshatraLords[hoveredPlanet.details.nakIndex%9],kind:"nakshatra-lord",label:localized("Nakshatra","नक्षत्र")}
+          ].filter(item=>item.id!==hoveredPlanet.id);
+          const mergedLord=lordRelations.length===2&&lordRelations[0].id===lordRelations[1].id;
+          (mergedLord?[{...lordRelations[0],label:localized("Rashi + Nakshatra lord","राशि + नक्षत्र स्वामी")}]:lordRelations).forEach(relation=>{
+            const id=relation.id;
             const related=positions.find(planet=>planet.id===id);
             if(!related)return;
             const [x,y]=p(related.longitude,planetOrbitRadius(related.id));
-            markup+=`<line class="relation-line lord" x1="${sourcePoint[0]}" y1="${sourcePoint[1]}" x2="${x}" y2="${y}"/>`;
+            addRelationLine(sourcePoint[0],sourcePoint[1],x,y,relation.kind,localized(`${relation.label}: ${displayPlanet(related)}`,`${relation.label} ${displayPlanet(related)}`));
           });
           currentHouses.houses[sourceHouse-1].occupants.filter(planet=>planet.id!==hoveredPlanet.id).forEach(planet=>{
             const [x,y]=p(planet.longitude,planetOrbitRadius(planet.id));
-            markup+=`<line class="relation-line conjunction" x1="${sourcePoint[0]}" y1="${sourcePoint[1]}" x2="${x}" y2="${y}"/>`;
+            addRelationLine(sourcePoint[0],sourcePoint[1],x,y,"conjunction",localized(`Same house: ${displayPlanet(planet)}`,`समान भाव: ${displayPlanet(planet)}`));
           });
         } else if(focusHouse) {
           const target=p(focusHouse.signIndex*30+15,188);
+          const addHouseRelation=(x1,y1,planet,kind,label)=>{
+            const [x2,y2]=p(planet.longitude,planetOrbitRadius(planet.id));
+            const text=`${label}: ${displayPlanet(planet)}`;
+            addRelationLine(x1,y1,x2,y2,kind,text);
+          };
           if(focusHouse.lord) {
-            const [x,y]=p(focusHouse.lord.longitude,planetOrbitRadius(focusHouse.lord.id));
-            markup+=`<line class="relation-line lord" x1="${target[0]}" y1="${target[1]}" x2="${x}" y2="${y}"/>`;
+            addHouseRelation(target[0],target[1],focusHouse.lord,"lord",localized("House lord","भावेश"));
           }
-          focusHouse.aspectedBy.forEach(planet=>{
-            const [x,y]=p(planet.longitude,planetOrbitRadius(planet.id));
-            markup+=`<line class="relation-line aspect" x1="${target[0]}" y1="${target[1]}" x2="${x}" y2="${y}"/>`;
-          });
-          focusHouse.occupants.forEach(planet=>{
-            const [x,y]=p(planet.longitude,planetOrbitRadius(planet.id));
-            markup+=`<line class="relation-line occupant" x1="${target[0]}" y1="${target[1]}" x2="${x}" y2="${y}"/>`;
-          });
+          focusHouse.aspectedBy.forEach(planet=>addHouseRelation(target[0],target[1],planet,"aspect",localized("Aspect from","दृष्टि")));
+          focusHouse.occupants.forEach(planet=>addHouseRelation(target[0],target[1],planet,"occupant",localized("Occupant","स्थित ग्रह")));
         }
         bodies.forEach(body=>{
           const radius=planetOrbitRadius(body.id);
@@ -1374,7 +1431,7 @@
           markup+=`<path d="M ${sx} ${sy} A 245 245 0 ${largeArc} 1 ${ex} ${ey}" class="daylight-arc"/>`;
           markup+=`<circle cx="${sx}" cy="${sy}" r="8" class="twilight-glow"/><circle cx="${ex}" cy="${ey}" r="8" class="twilight-glow"/>`;
           markup+=`<circle cx="${cxTime}" cy="${cyTime}" r="3.3" class="current-time-marker"/>`;
-          const [sunriseLabelX,sunriseLabelY]=p(sunriseAngle,258), [sunsetLabelX,sunsetLabelY]=p(sunsetAngle,258);
+          const [sunriseLabelX,sunriseLabelY]=p(sunriseAngle,275), [sunsetLabelX,sunsetLabelY]=p(sunsetAngle,275);
           markup+=text(sunriseLabelX,sunriseLabelY,`${t("solarRise")} ${localTime(daylight.sunrise)}`,"solar-time-label");
           markup+=text(sunsetLabelX,sunsetLabelY,`${t("solarSet")} ${localTime(daylight.sunset)}`,"solar-time-label");
         }
@@ -1387,8 +1444,33 @@
           markup+=`<text x="${padaX}" y="${padaY}" class="nak-pada-label">${padaName(padaNakIndex,padaNumber-1)}</text>`;
         }
         for(let i=0;i<27;i++) {
-          const a=(i+.5)*(360/27), [x,y]=p(a,216);
-          markup+=`<text x="${x}" y="${y}" class="ring-label${i===panchang.moonPos.details.nakIndex?" active":""}" data-nak-index="${i}" tabindex="0" role="button" aria-label="${nakName(i)}, ${t("allPadas")}">${String(i+1).padStart(2,"0")}</text>`;
+          const start=i*(360/27),end=(i+1)*(360/27),a=(i+.5)*(360/27);
+          const [x,y]=p(a,216), [lordX,lordY]=p(a,264);
+          const lordId=nakshatraLords[i%9],lord=positions.find(planet=>planet.id===lordId);
+          const lordLabel=displayPlanet(lord);
+          const nakLabel=`${nakName(i)} · ${t("nakLord")}: ${lordLabel}`;
+          const isActive=i===panchang.moonPos.details.nakIndex;
+          const [sectorStartX,sectorStartY]=p(start,282),[sectorEndX,sectorEndY]=p(end,282);
+          const [innerEndX,innerEndY]=p(end,246),[innerStartX,innerStartY]=p(start,246);
+          markup+=`<path class="nak-lord-sector${isActive?" active":""}" data-lord-id="${lordId}" d="M ${sectorStartX} ${sectorStartY} A 282 282 0 0 1 ${sectorEndX} ${sectorEndY} L ${innerEndX} ${innerEndY} A 246 246 0 0 0 ${innerStartX} ${innerStartY} Z" fill="${bodyColor.get(lordId)}" fill-opacity="${isActive?".3":".13"}"/>`;
+          const labelAngle=a>90&&a<270?a-180:a;
+          markup+=`<text x="${lordX}" y="${lordY}" class="nak-lord-label${isActive?" active":""}" data-lord-id="${lordId}" fill="${bodyColor.get(lordId)}" transform="rotate(${labelAngle} ${lordX} ${lordY})" aria-label="${String(i+1).padStart(2,"0")} · ${nakLabel}" aria-hidden="true">${String(i+1).padStart(2,"0")} · ${lordLabel}</text>`;
+          markup+=`<text x="${x}" y="${y}" class="ring-label${i===panchang.moonPos.details.nakIndex?" active":""}" data-nak-index="${i}" tabindex="0" role="button" aria-label="${nakLabel}, ${t("allPadas")}"><title>${nakLabel}</title>${String(i+1).padStart(2,"0")}</text>`;
+        }
+        if(currentHouses) {
+          for(let signIndex=0;signIndex<12;signIndex++) {
+            const house=currentHouses.houses.find(item=>item.signIndex===signIndex);
+            if(!house)continue;
+            const start=signIndex*30,end=(signIndex+1)*30,center=(start+end)/2;
+            const [outerStartX,outerStartY]=p(start,322),[outerEndX,outerEndY]=p(end,322);
+            const [innerEndX,innerEndY]=p(end,286),[innerStartX,innerStartY]=p(start,286);
+            const isActive=focusHouse?.number===house.number;
+            const label=localized(`House ${house.number} · ${rashiName(signIndex)} · Lord ${displayPlanet(house.lord)}`,`भाव ${house.number} · ${rashiName(signIndex)} · स्वामी ${displayPlanet(house.lord)}`);
+            markup+=`<path class="house-lord-sector${isActive?" active":""}" d="M ${outerStartX} ${outerStartY} A 322 322 0 0 1 ${outerEndX} ${outerEndY} L ${innerEndX} ${innerEndY} A 286 286 0 0 0 ${innerStartX} ${innerStartY} Z" fill="#e9bd73" fill-opacity="${isActive?".18":".045"}" data-house-index="${house.number-1}" tabindex="0" role="button" aria-label="${label}"><title>${label}</title></path>`;
+            const [labelX,labelY]=p(center,304);
+            const tangentAngle=center>90&&center<270?center+90:center-90;
+            markup+=`<text x="${labelX}" y="${labelY}" class="house-lord-label${isActive?" active":""}" transform="rotate(${tangentAngle} ${labelX} ${labelY})" aria-hidden="true">H${house.number} · ${displayPlanet(house.lord)}</text>`;
+          }
         }
         for(let i=0;i<12;i++) {
           const a=(i+.5)*30, [x,y]=p(a,178), isActive=i===panchang.moonPos.details.signIndex;
