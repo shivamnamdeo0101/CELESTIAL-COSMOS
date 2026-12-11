@@ -113,7 +113,7 @@
     .ephem-badge { color: #8d98b2; font: 9px var(--mono); border: 1px solid var(--line); border-radius: 5px; padding: 6px 8px; }
     .ephem-badge strong { color: var(--green); font-weight: 400; }
     .universe {
-      height: min(68vw, 720px); min-height: 540px; max-height: 720px; position: relative; margin-top: 0;
+      height: min(68vw, 820px); min-height: 540px; max-height: 820px; position: relative; margin-top: 0;
       overflow: hidden; isolation: isolate; transition: background .5s ease;
       border: 1px solid #8da7d12b; border-radius: 18px;
       background:
@@ -137,7 +137,7 @@
       background: radial-gradient(ellipse at center, transparent 48%, #0008 100%);
     }
     .zodiac-wheel {
-      position: absolute; z-index: 2; left: 50%; top: 49%; width: min(92%, 680px); aspect-ratio: 1;
+      position: absolute; z-index: 2; left: 50%; top: 50%; width: min(100%, 820px); max-height: 100%; aspect-ratio: 1;
       transform: translate(-50%, -50%); pointer-events: none; overflow: visible;
       filter: drop-shadow(0 0 12px #9a8bff0c);
     }
@@ -188,7 +188,7 @@
     .planet-hover-target { fill: transparent; stroke: transparent; pointer-events: all; cursor: pointer; }
     .planet-hover-target.active { stroke: #f3cf86cc; stroke-width: 1.1; filter: drop-shadow(0 0 4px #f0c677); }
     .planet-tooltip {
-      display: none; position: absolute; z-index: 5; width: min(390px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow: hidden;
+      display: none; position: absolute; z-index: 5; width: min(390px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
       padding: 8px 9px; pointer-events: auto; border: 1px solid #9aabc94d; border-radius: 9px;
       background: #0a0f1af5; box-shadow: 0 10px 32px #000b; backdrop-filter: blur(14px);
     }
@@ -202,6 +202,15 @@
     .tooltip-title { color: #eef2fb; font: 600 10px var(--display); }
     .tooltip-sign { color: var(--gold); font: 8px var(--mono); margin-top: 2px; }
     .tooltip-detail { color: #9da9c0; font-size: 7px; margin-top: 2px; }
+    .motion-event { margin-top: 7px; padding: 9px 10px; border: 1px solid #b89a6570; border-radius: 8px; background: linear-gradient(120deg, #b89a651c, #0b111bf2 72%); }
+    .motion-event-heading { color: #d3bb89; font: 600 10px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+    .motion-event-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; margin-top: 5px; color: #e2d2a6; font: 600 11px var(--display); }
+    .motion-direction-icon { color: #d3bb89; font: 600 16px var(--mono); line-height: 1; }
+    .motion-event-status small { color: #9aa8bd; font: 8px var(--sans); }
+    .motion-event-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; color: #bbc5d5; font: 9px var(--mono); }
+    .motion-event-row strong { color: #d6bd89; font-weight: 500; text-align: right; }
+    .motion-event-detail { color: #b4bfd1; font: 9px/1.5 var(--sans); margin-top: 4px; }
+    .motion-event-note { color: #8995aa; font: 8px/1.45 var(--sans); margin-top: 6px; }
     .tooltip-layout { display: grid; grid-template-columns: minmax(145px, .8fr) minmax(0, 1.2fr); gap: 5px; align-items: start; margin-top: 4px; }
     .tooltip-content { display: grid; grid-template-columns: 1fr; gap: 3px; min-width: 0; }
     .tooltip-section { min-width: 0; border: 1px solid #aebfe218; border-radius: 4px; padding: 3px 4px; background: #10172570; }
@@ -245,7 +254,7 @@
       .kundli-mini { width: min(100%, 132px); }
     }
     .earth-label {
-      position: absolute; z-index: 3; left: 50%; top: calc(49% + 31px); transform: translateX(-50%);
+      position: absolute; z-index: 3; left: 50%; top: calc(50% + 31px); transform: translateX(-50%);
       color: #a9c7d4; font: 8px var(--mono); letter-spacing: .13em; white-space: nowrap;
       text-shadow: 0 1px 8px #000, 0 0 10px #000; pointer-events: none;
     }
@@ -422,8 +431,8 @@
       .stage-heading h1 { margin-top: 5px; }
       .stage-caption { line-height: 1.45; }
       .ephem-badge { align-self: flex-start; }
-      .universe { min-height: 335px; height: 96vw; max-height: 500px; border-radius: 13px; }
-      .zodiac-wheel { width: 96%; }
+      .universe { min-height: 335px; height: 100vw; max-height: 500px; border-radius: 13px; }
+      .zodiac-wheel { width: 100%; }
       .ring-label { font-size: 8px; }
       .rashi-label { font-size: 9px; }
       .stage-hint { display: none; }
@@ -546,6 +555,7 @@
             <button class="step-btn" data-unit="minute" aria-label="Advance 1 minute">1m</button>
             <button class="step-btn" data-unit="hour" aria-label="Advance 1 hour">1h</button>
             <button class="step-btn selected" data-unit="day" aria-label="Advance 1 day">1d</button>
+            <button class="step-btn" data-unit="week" aria-label="Advance 1 week" data-i18n-aria="stepWeek">1w</button>
             <button class="step-btn" data-unit="month" aria-label="Advance 1 month">1mo</button>
             <button class="step-btn" data-unit="year" aria-label="Advance 1 year">1y</button>
           </div><span id="timelineEndLabel">+1 YEAR</span></div>
@@ -729,7 +739,20 @@
           transitCaveat:{en:"Transit chart only; Vimshottari dasha needs birth date, exact birth time, and birthplace.",hi:"यह गोचर कुंडली है; विंशोत्तरी दशा के लिए जन्म-तिथि, सटीक जन्म-समय और जन्म-स्थान चाहिए।"},
           planetHouseDetails:{en:"PLANET · HOUSE DETAILS",hi:"ग्रह · भाव विवरण"},
           hoverToRead:{en:"Hover over or select a planet to keep its house relationships here.",hi:"ग्रह पर hover करें या उसे चुनें; भाव-संबंध यहाँ पढ़ने के लिए बने रहेंगे।"},
-          moreInPanel:{en:"Full house relationships are shown in the details panel.",hi:"भावों के पूरे संबंध विवरण पैनल में दिखते हैं।"}
+          moreInPanel:{en:"Full house relationships are shown in the details panel.",hi:"भावों के पूरे संबंध विवरण पैनल में दिखते हैं।"},
+          motionHeadline:{en:"Apparent planetary motion",hi:"पृथ्वी से दिखाई देने वाली चाल"},
+          motionCurrentDirect:{en:"Currently direct",hi:"अभी मार्गी"},
+          motionCurrentRetrograde:{en:"Currently retrograde",hi:"अभी वक्री"},
+          motionDirectDirection:{en:"Eastward · direct",hi:"पूर्वगामी · मार्गी"},
+          motionRetrogradeDirection:{en:"Westward · retrograde",hi:"पश्चिमगामी · वक्री"},
+          motionUpcoming:{en:"Next direction change",hi:"अगला चाल-परिवर्तन"},
+          motionPrevious:{en:"Previous direction change",hi:"पिछला चाल-परिवर्तन"},
+          motionRetrogradeToDirect:{en:"Retrograde to direct",hi:"वक्री से मार्गी"},
+          motionDirectToRetrograde:{en:"Direct to retrograde",hi:"मार्गी से वक्री"},
+          motionRetrogradeDuration:{en:"Retrograde interval: {days} days",hi:"वक्री अवधि: {days} दिन"},
+          motionNoEngine:{en:"Station time unavailable without the astronomy engine.",hi:"खगोलीय गणना इंजन के बिना चाल-परिवर्तन का समय उपलब्ध नहीं है।"},
+          motionMethod:{en:"Calculated from geocentric apparent longitude; retrograde is an apparent effect of relative orbital motion.",hi:"भू-केंद्रित प्रत्यक्ष देशांतर से गणना; वक्री गति कक्षीय सापेक्ष गति का दृश्य प्रभाव है।"},
+          stepWeek:{en:"Advance 1 week",hi:"1 सप्ताह आगे बढ़ाएँ"}
         };
         return Object.entries(values).reduce((text,[name,value])=>text.replace(`{${name}}`,value),translations[language][key]||translations.en[key]||extra[key]?.[language]||key);
       };
@@ -867,7 +890,7 @@
         document.querySelectorAll("#location option, #timezone option").forEach(option=>{
           option.textContent=option.dataset[language]||(language==="hi"&&option.dataset.hi?option.dataset.hi:(zoneLabels[option.value]||option.value.split(",").slice(-2).join(", ")));
         });
-        const unitLabels={second:"stepSecond",minute:"stepMinute",hour:"stepHour",day:"stepDay",month:"stepMonth",year:"stepYear"};
+        const unitLabels={second:"stepSecond",minute:"stepMinute",hour:"stepHour",day:"stepDay",week:"stepWeek",month:"stepMonth",year:"stepYear"};
         document.querySelectorAll(".step-btn").forEach(button=>button.setAttribute("aria-label",t(unitLabels[button.dataset.unit])));
         const selectedLocation=dom("location").selectedOptions[0];
         if(selectedLocation)observer.name=selectedLocation.textContent;
@@ -1114,6 +1137,75 @@
         if(body==="Sun")return Astronomy.SunPosition(date).elon;
         return Astronomy.Ecliptic(Astronomy.GeoVector(body,date,true)).elon;
       }
+      const stationCache=new Map();
+      const longitudeDelta=(to,from)=>((to-from+540)%360)-180;
+      function geocentricLongitudeRate(body,date) {
+        const halfStep=6*60*60*1000;
+        const before=tropicalLongitude(body,new Date(date.getTime()-halfStep));
+        const after=tropicalLongitude(body,new Date(date.getTime()+halfStep));
+        return longitudeDelta(after,before);
+      }
+      function planetaryStations(planet,date) {
+        if(!window.Astronomy||!planet.body||planet.id==="Sun")return null;
+        const key=`${planet.id}:${date.getUTCFullYear()}`;
+        if(stationCache.has(key))return stationCache.get(key);
+        const yearStart=Date.UTC(date.getUTCFullYear(),0,1);
+        const start=yearStart-450*86400000,end=yearStart+365*86400000+450*86400000,step=3*86400000;
+        const stations=[];
+        let left=start,leftRate=geocentricLongitudeRate(planet.body,new Date(left));
+        for(let right=Math.min(left+step,end);left<end;right=Math.min(left+step,end)) {
+          const rightRate=geocentricLongitudeRate(planet.body,new Date(right));
+          if(leftRate*rightRate<0) {
+            let low=left,high=right,lowRate=leftRate;
+            while(high-low>60000) {
+              const middle=(low+high)/2,middleRate=geocentricLongitudeRate(planet.body,new Date(middle));
+              if(lowRate*middleRate<=0)high=middle;
+              else {low=middle;lowRate=middleRate;}
+            }
+            const instant=new Date((low+high)/2);
+            if(!stations.length||instant-stations[stations.length-1].date>86400000) {
+              const longitude=clamp360(tropicalLongitude(planet.body,instant)-lahiriAyanamsa(instant));
+              const velocityAfter=geocentricLongitudeRate(planet.body,new Date(instant.getTime()+3600000));
+              stations.push({date:instant,direction:velocityAfter>0?"direct":"retrograde",details:signDetails(longitude)});
+            }
+          }
+          left=right;leftRate=rightRate;
+        }
+        stationCache.set(key,stations);
+        return stations;
+      }
+      function formatStationDate(date) {
+        return new Intl.DateTimeFormat(language==="hi"?"hi-IN":"en-IN",{
+          timeZone:observer.zone,day:"numeric",month:"short",year:"numeric",
+          hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZoneName:"short"
+        }).format(date);
+      }
+      function motionStationMarkup(planet) {
+        if(!planet.body||planet.id==="Sun")return "";
+        const stations=planetaryStations(planet,currentInputDate());
+        if(!stations)return `<div class="motion-event"><div class="motion-event-heading">${t("motionHeadline")}</div><div class="motion-event-note">${t("motionNoEngine")}</div></div>`;
+        const selectedTime=currentInputDate().getTime();
+        const previous=stations.filter(station=>station.date.getTime()<=selectedTime).at(-1);
+        const upcoming=stations.find(station=>station.date.getTime()>selectedTime);
+        const isRetrograde=planet.retrograde;
+        const current=t(isRetrograde?"motionCurrentRetrograde":"motionCurrentDirect");
+        const direction=t(isRetrograde?"motionRetrogradeDirection":"motionDirectDirection");
+        const renderStation=(station,label)=>{
+          if(!station)return "";
+          const previousRetrograde=station.direction==="direct"
+            ?stations.filter(item=>item.direction==="retrograde"&&item.date<station.date).at(-1)
+            :null;
+          const duration=previousRetrograde?Math.round((station.date-previousRetrograde.date)/86400000):null;
+          const eventType=station.direction==="direct"?"motionRetrogradeToDirect":"motionDirectToRetrograde";
+          const details=station.details,nakLord=currentPositions.find(item=>item.id===nakshatraLords[details.nakIndex%9]);
+          return `<div class="motion-event-row"><span>${label}</span><strong>${formatStationDate(station.date)}</strong></div>
+            <div class="motion-event-detail">${t(eventType)} · ${rashiName(details.signIndex)} ${formatDegree(details.signDeg)} · ${nakName(details.nakIndex)} ${t("pada")} ${details.pada} · ${t("nakLord")}: ${nakLord?displayPlanet(nakLord):"—"}${duration?` · ${t("motionRetrogradeDuration",{days:duration})}`:""}</div>`;
+        };
+        return `<div class="motion-event"><div class="motion-event-heading">${t("motionHeadline")}</div>
+          <div class="motion-event-status"><span class="motion-direction-icon" aria-hidden="true">${isRetrograde?"↶":"↷"}</span>${current}<small>${direction} · ${rashiName(planet.details.signIndex)} · ${formatDegree(planet.details.signDeg)}</small></div>
+          ${renderStation(upcoming,t("motionUpcoming"))}${renderStation(previous,t("motionPrevious"))}
+          <div class="motion-event-note">${t("motionMethod")}</div></div>`;
+      }
       function signDetails(lon) {
         const signIndex = Math.floor(clamp360(lon) / 30);
         const signDeg = clamp360(lon) % 30;
@@ -1133,7 +1225,7 @@
           const priorDate = new Date(date.getTime() - 86400000);
           const prior = tropicalLongitude(body.body, priorDate);
           let motion = ((longitude-prior+540)%360)-180;
-          const retrograde = motion < 0;
+          const retrograde = geocentricLongitudeRate(body.body,date)<0;
           const sidereal = clamp360(longitude - ayan);
           return {...body, tropical:longitude, longitude:sidereal, retrograde, speed:motion, details:signDetails(sidereal)};
         });
@@ -1170,7 +1262,7 @@
         return {elongation,tithiIndex,yogaIndex,karanaIndex,paksha,moonPos};
       }
       function planetOrbitRadius(id) {
-        return 63 + bodies.findIndex(body=>body.id===id)*8.25;
+        return 48 + bodies.findIndex(body=>body.id===id)*13;
       }
       function drawWheel(positions, panchang, daylight) {
         const svg=dom("zodiacWheel"), cx=250, cy=250;
@@ -1188,7 +1280,7 @@
           const [light,mid,dark]=planetPalettes[body.id];
           return `<radialGradient id="planetGradient${body.id}" cx="30%" cy="28%" r="75%"><stop offset="0" stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`;
         }).join("");
-        const planetClips=bodies.map(body=>`<clipPath id="planetClip${body.id}"><circle r="${body.id==="Sun"?6:4.7}"/></clipPath>`).join("");
+        const planetClips=bodies.map(body=>`<clipPath id="planetClip${body.id}"><circle r="${body.id==="Sun"?7:6}"/></clipPath>`).join("");
         let markup=`<defs>${planetGradients}${planetClips}
           <radialGradient id="planetHighlight" cx="30%" cy="26%" r="72%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
           <linearGradient id="daylightGradient"><stop offset="0" stop-color="#9f5d4c"/><stop offset=".13" stop-color="#aa8054"/><stop offset=".5" stop-color="#c1a06b"/><stop offset=".87" stop-color="#aa8054"/><stop offset="1" stop-color="#9f5d4c"/></linearGradient>
@@ -1197,8 +1289,8 @@
         <circle cx="250" cy="250" r="245" class="day-night-track"/>
         <circle cx="250" cy="250" r="238" class="wheel-circle outer"/>
         <circle cx="250" cy="250" r="207" class="wheel-circle"/>
-        <circle cx="250" cy="250" r="164" class="wheel-circle inner"/>
-        <circle cx="250" cy="250" r="132" class="wheel-circle"/>`;
+        <circle cx="250" cy="250" r="185" class="wheel-circle inner"/>
+        <circle cx="250" cy="250" r="166" class="wheel-circle"/>`;
         const hoveredPlanet=positions.find(planet=>planet.id===hoveredPlanetId);
         const focusHouse=hoveredHouseIndex===null?null:currentHouses?.houses[hoveredHouseIndex];
         const relatedPlanetIds=new Set();
@@ -1223,7 +1315,7 @@
           currentHouses.houses.forEach(house=>{
             const start=house.signIndex*30, center=start+15;
             const active=focusHouse?.number===house.number;
-            markup+=`<path class="house-hit${active?" active":""}" d="${annularSector(start,start+30,207,132)}" data-house-index="${house.number-1}" tabindex="0" role="button" aria-label="${t("house")} ${house.number}, ${rashiName(house.signIndex)}, ${t("houseLord")} ${displayPlanet(house.lord)}"/>`;
+            markup+=`<path class="house-hit${active?" active":""}" d="${annularSector(start,start+30,207,166)}" data-house-index="${house.number-1}" tabindex="0" role="button" aria-label="${t("house")} ${house.number}, ${rashiName(house.signIndex)}, ${t("houseLord")} ${displayPlanet(house.lord)}"/>`;
             const [numberX,numberY]=p(center,198);
             markup+=`<text x="${numberX}" y="${numberY}" class="house-number">${house.number}</text>`;
           });
@@ -1300,13 +1392,13 @@
         }
         for(let i=0;i<12;i++) {
           const a=(i+.5)*30, [x,y]=p(a,178), isActive=i===panchang.moonPos.details.signIndex;
-          markup+=line(i*30,132,207,`rashi-divider${isActive?" active":""}`);
+          markup+=line(i*30,166,207,`rashi-divider${isActive?" active":""}`);
           markup+=text(x,y,`${rashiSymbols[i]} ${rashiName(i)}`,`rashi-label${isActive?" active":""}`);
           const [dx,dy]=p(a,151); markup+=text(dx,dy,`${i*30}°–${(i+1)*30}°`,"degree-label");
         }
         positions.forEach(planet=>{
           const angle=planet.longitude, [x,y]=p(angle,planetOrbitRadius(planet.id));
-          const radius=planet.id==="Sun"?6:4.7;
+          const radius=planet.id==="Sun"?7:6;
           const surfaceDetails={
             Sun:`<g class="planet-surface-detail" clip-path="url(#planetClipSun)"><path class="planet-cloud-band" d="M-8 -3 Q0 -5 8 -2 V0 Q0 -2 -8 0Z"/><path class="planet-cloud-band" d="M-8 2 Q0 0 8 3 V4 Q0 2 -8 4Z"/><circle cx="-2" cy="1" r=".7" fill="#fff3ba" fill-opacity=".72"/></g>`,
             Moon:`<g class="planet-surface-detail" clip-path="url(#planetClipMoon)"><circle class="planet-crater" cx="-1.7" cy="-.7" r="1.25"/><circle class="planet-crater" cx="2" cy="1.4" r=".85"/><circle class="planet-crater" cx=".9" cy="-2.4" r=".55"/><circle cx="-2" cy="-1" r=".35" fill="#fff" fill-opacity=".28"/></g>`,
@@ -1585,6 +1677,7 @@
         return `<div class="tooltip-title" style="color:${bodyColor.get(planet.id)}">${planet.glyph} ${displayPlanet(planet)} · ${language==="hi"?planet.en:planet.name}</div>
           <div class="tooltip-sign">${rashiSymbols[planet.details.signIndex]} ${rashiName(planet.details.signIndex)} · ${formatLongitude(planet.longitude)} · ${formatDegree(planet.details.signDeg)}</div>
           <div class="tooltip-detail">${nakName(planet.details.nakIndex)} · ${t("pada")} ${planet.details.pada} · ${t("janmaAkshar")}: ${padaName(planet.details.nakIndex,planet.details.pada-1)}</div>
+          ${motionStationMarkup(planet)}
           ${tooltipLayout(kundliChartMarkup({focusPlanet:planet}),sections)}${calculationLogicMarkup({planet})}<div class="tooltip-caution">${t("traditionalLabel")} · ${localized("Body associations are symbolic, not medical guidance.","शरीर-संबंध प्रतीकात्मक हैं, चिकित्सकीय सलाह नहीं।")}</div>`;
       }
       function houseTooltipMarkup(house) {
@@ -2121,7 +2214,7 @@
         planetMeshes.forEach(({body,mesh})=>{
           const p=(visualPositions.length?visualPositions:currentPositions).find(pos=>pos.id===body.id);if(!p)return;
           mesh.position.copy(project(p.longitude,planetOrbitRadius(body.id)));
-          mesh.scale.setScalar(zoom*visualScale);
+          mesh.scale.setScalar(zoom*visualScale*1.1);
         });
         planetTrails.forEach(({body,line})=>{
           const p=(visualPositions.length?visualPositions:currentPositions).find(pos=>pos.id===body.id);
@@ -2240,6 +2333,10 @@
         const targetDay=Math.min(day,new Date(Date.UTC(targetYear,normalizedMonth+1,0)).getUTCDate());
         return fromLocalWallTime(Date.UTC(targetYear,normalizedMonth,targetDay,Number(p.hour),Number(p.minute),Number(p.second)));
       }
+      function addCalendarDayStep(date, days) {
+        const p=localParts(date);
+        return fromLocalWallTime(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+days,Number(p.hour),Number(p.minute),Number(p.second)));
+      }
       function advancePlayback() {
         if(dayLoop) {
           const seconds=(Number(range.value)+900)%86400;
@@ -2248,10 +2345,12 @@
           return;
         }
         const current=currentInputDate();
-        const fixedSteps={second:1000,minute:60000,hour:3600000,day:86400000};
+        const fixedSteps={second:1000,minute:60000,hour:3600000};
         let next;
         if(stepUnit==="month")next=addCalendarStep(current,1);
         else if(stepUnit==="year")next=addCalendarStep(current,12);
+        else if(stepUnit==="day")next=addCalendarDayStep(current,1);
+        else if(stepUnit==="week")next=addCalendarDayStep(current,7);
         else next=new Date(current.getTime()+fixedSteps[stepUnit]);
         if(Number.isNaN(next.getTime())) {
           if(playback){clearInterval(playback);playback=null;dom("playTimeline").textContent="▶";}
