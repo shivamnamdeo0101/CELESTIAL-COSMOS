@@ -173,6 +173,11 @@
     .ring-label { pointer-events: all; cursor: pointer; }
     .nak-lord-label { font: 7.2px var(--sans); font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #090d17; stroke-width: 2px; stroke-linejoin: round; pointer-events: none; }
     .nak-lord-label.active { font-size: 8px; fill: #fff0c4 !important; }
+    .nak-name-ring { fill: none; stroke: #b89a6538; stroke-width: .8; }
+    .nak-name-divider { stroke: #b89a652b; stroke-width: .55; }
+    .nak-name-label { fill: #9ca8bf; font: 6.2px var(--sans); font-weight: 600; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #090d17; stroke-width: 2px; stroke-linejoin: round; pointer-events: all; cursor: pointer; }
+    .nak-name-label.active { fill: #fff0c4; font-size: 6.8px; filter: drop-shadow(0 0 4px #e9bd73); }
+    .nak-name-label:focus-visible { outline: none; fill: #fff0c4; filter: drop-shadow(0 0 5px #e9bd73); }
     .nak-lord-title { fill: #e4d1a5; font: 7px var(--mono); font-weight: 600; text-anchor: middle; dominant-baseline: middle; letter-spacing: .06em; paint-order: stroke; stroke: #080d17; stroke-width: 2px; }
     .house-lord-label { fill: #f0d7a4; font: 9px var(--sans); font-weight: 700; text-anchor: middle; dominant-baseline: middle; paint-order: stroke; stroke: #080d17; stroke-width: 2.4px; stroke-linejoin: round; pointer-events: none; }
     .house-lord-label.active { fill: #fff0c4; font-size: 10px; }
@@ -1443,9 +1448,11 @@
           markup+=`<line x1="${p(a,222)[0]}" y1="${p(a,222)[1]}" x2="${p(a,241)[0]}" y2="${p(a,241)[1]}" class="ring-hit" data-pada-index="${i}" tabindex="0" role="button" aria-label="${nakName(padaNakIndex)}, ${t("pada")} ${padaNumber}"/>`;
           markup+=`<text x="${padaX}" y="${padaY}" class="nak-pada-label">${padaName(padaNakIndex,padaNumber-1)}</text>`;
         }
+        markup+=`<circle cx="250" cy="250" r="298" class="nak-name-ring"/>`;
+        markup+=`<circle cx="250" cy="250" r="282" class="nak-name-ring"/>`;
         for(let i=0;i<27;i++) {
           const start=i*(360/27),end=(i+1)*(360/27),a=(i+.5)*(360/27);
-          const [x,y]=p(a,216), [lordX,lordY]=p(a,264);
+          const [x,y]=p(a,216), [lordX,lordY]=p(a,264), [nameX,nameY]=p(a,290);
           const lordId=nakshatraLords[i%9],lord=positions.find(planet=>planet.id===lordId);
           const lordLabel=displayPlanet(lord);
           const nakLabel=`${nakName(i)} · ${t("nakLord")}: ${lordLabel}`;
@@ -1455,6 +1462,9 @@
           markup+=`<path class="nak-lord-sector${isActive?" active":""}" data-lord-id="${lordId}" d="M ${sectorStartX} ${sectorStartY} A 282 282 0 0 1 ${sectorEndX} ${sectorEndY} L ${innerEndX} ${innerEndY} A 246 246 0 0 0 ${innerStartX} ${innerStartY} Z" fill="${bodyColor.get(lordId)}" fill-opacity="${isActive?".3":".13"}"/>`;
           const labelAngle=a>90&&a<270?a-180:a;
           markup+=`<text x="${lordX}" y="${lordY}" class="nak-lord-label${isActive?" active":""}" data-lord-id="${lordId}" fill="${bodyColor.get(lordId)}" transform="rotate(${labelAngle} ${lordX} ${lordY})" aria-label="${String(i+1).padStart(2,"0")} · ${nakLabel}" aria-hidden="true">${String(i+1).padStart(2,"0")} · ${lordLabel}</text>`;
+          const [dividerInnerX,dividerInnerY]=p(start,282),[dividerOuterX,dividerOuterY]=p(start,298);
+          markup+=`<line x1="${dividerInnerX}" y1="${dividerInnerY}" x2="${dividerOuterX}" y2="${dividerOuterY}" class="nak-name-divider"/>`;
+          markup+=`<text x="${nameX}" y="${nameY}" class="nak-name-label${isActive?" active":""}" data-nak-index="${i}" tabindex="0" role="button" aria-label="${nakLabel}, ${t("allPadas")}" transform="rotate(${labelAngle} ${nameX} ${nameY})"><title>${nakLabel}</title>${nakName(i)}</text>`;
           markup+=`<text x="${x}" y="${y}" class="ring-label${i===panchang.moonPos.details.nakIndex?" active":""}" data-nak-index="${i}" tabindex="0" role="button" aria-label="${nakLabel}, ${t("allPadas")}"><title>${nakLabel}</title>${String(i+1).padStart(2,"0")}</text>`;
         }
         if(currentHouses) {
