@@ -320,7 +320,7 @@ export function mountAstrologyEngine(options) {
         dom("headerLocation").textContent=observer.name;
         dom("liveState").textContent=window.Astronomy?t("liveEphemeris"):t("approximateMode");
         renderPlaceSearchResults();
-        if(activeChartSelection)onSelectionChange?.(null);
+        if(activeChartSelection)applyChartSelection(activeChartSelection);
         else {
           dom("planetTooltip").classList.remove("visible","pinned");
           pinnedTooltip=false;
@@ -1453,6 +1453,7 @@ export function mountAstrologyEngine(options) {
           const house=currentHouses.houses[hoveredHouseIndex];
           if(house)tooltip.innerHTML=houseTooltipMarkup(house);
         }
+        if(pinnedTooltip)ensureTooltipDismissButton();
         updateSkyLighting(date,currentDaylight);
         renderList(currentPositions);
         showAlmanac(date,currentPositions,panchang,currentDaylight);
@@ -2214,11 +2215,6 @@ export function mountAstrologyEngine(options) {
             :{type:"pada",index:padaIndex});
           return;
         }
-        onSelectionChange?.(null);
-      });
-      document.addEventListener("click",event=>{
-        const path=event.composedPath();
-        if(!path.includes(dom("universeStage"))&&!path.includes(planetTooltip))onSelectionChange?.(null);
       });
       zodiacWheel.addEventListener("focusin",event=>{
         const planetTarget=event.target.closest("[data-planet-hover]");
