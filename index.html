@@ -126,19 +126,16 @@
     }
     .universe.sky-day {
       background:
-        radial-gradient(ellipse at 50% 50%, #0b101812 0, transparent 50%),
-        radial-gradient(ellipse at 50% 50%, #040812 0, #02050b 76%, #010308 100%);
+        radial-gradient(ellipse at 50% 38%, #4a463a70 0, transparent 60%),
+        radial-gradient(ellipse at 50% 50%, #182129 0, #10171e 76%, #090e14 100%);
     }
     .universe.sky-twilight {
       background:
-        radial-gradient(ellipse at 50% 50%, #11101a14 0, transparent 50%),
-        radial-gradient(ellipse at 50% 50%, #040812 0, #02050b 76%, #010308 100%);
+        radial-gradient(ellipse at 50% 55%, #8b4c2b45 0, transparent 58%),
+        radial-gradient(ellipse at 50% 50%, #101217 0, #080b11 76%, #04070b 100%);
     }
     .universe.sky-night {
       background:
-        radial-gradient(ellipse at 80% 16%, #39244b2e 0, transparent 36%),
-        radial-gradient(ellipse at 24% 76%, #17405524 0, transparent 42%),
-        radial-gradient(ellipse at 52% 48%, #111d3224 0, transparent 50%),
         radial-gradient(ellipse at 50% 50%, #07101d 0, #030812 76%, #02050a 100%);
     }
     #universe { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; cursor: grab; }
@@ -2736,9 +2733,8 @@
         const locationParts=dom("location").value.split(",");
         timezoneInput.value=locationParts[2];
         observer={lat:Number(locationParts[0]),lon:Number(locationParts[1]),zone:timezoneInput.value,name:dom("location").selectedOptions[0].textContent};
-        const initialDate=fromLocalWallTime(Date.UTC(1999,0,28,18,30,0));
-        baseDate=new Date(initialDate);
-        writeInputs(initialDate);
+        baseDate=new Date(now);
+        writeInputs(now);
         range.value="0";
         dom("headerLocation").textContent=observer.name;
         dom("liveState").textContent=window.Astronomy?t("liveEphemeris"):t("approximateMode");
