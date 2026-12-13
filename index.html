@@ -126,13 +126,13 @@
     }
     .universe.sky-day {
       background:
-        radial-gradient(ellipse at 50% 38%, #4a463a70 0, transparent 60%),
-        radial-gradient(ellipse at 50% 50%, #182129 0, #10171e 76%, #090e14 100%);
+        radial-gradient(ellipse at 50% 38%, #9b835552 0, transparent 60%),
+        radial-gradient(ellipse at 50% 50%, #293641 0, #17222c 76%, #0c1219 100%);
     }
     .universe.sky-twilight {
       background:
-        radial-gradient(ellipse at 50% 55%, #8b4c2b45 0, transparent 58%),
-        radial-gradient(ellipse at 50% 50%, #101217 0, #080b11 76%, #04070b 100%);
+        radial-gradient(ellipse at 50% 55%, #a457355c 0, transparent 58%),
+        radial-gradient(ellipse at 50% 50%, #21181a 0, #100e13 76%, #08090d 100%);
     }
     .universe.sky-night {
       background:
@@ -271,7 +271,7 @@
     .planet-surface-detail { pointer-events: none; }
     .planet-crater { fill: #1b2532; fill-opacity: .3; stroke: #f5e8d1; stroke-opacity: .2; stroke-width: .45; }
     .planet-cloud-band { fill: #fff0cf; fill-opacity: .2; }
-    .planet-highlight { fill: url(#planetHighlight); opacity: .58; pointer-events: none; }
+    .planet-highlight { fill: url(#planetHighlight); opacity: .32; pointer-events: none; }
     .planet-motion-trail { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 5 2; filter: drop-shadow(0 0 4px currentColor); opacity: 0; pointer-events: none; }
     .planet-motion-trail.is-visible { animation: planet-trail-fade 1.8s ease-out forwards; }
     @keyframes planet-trail-fade { 0% { opacity: .95; } 100% { opacity: 0; } }
@@ -1014,15 +1014,15 @@
       };
       // Physical radii use the Sun as the 0.2-unit reference; lunar nodes are symbolic points.
       const bodies = [
-        {id:"Sun",name:"Surya",hi:"सूर्य",en:"Sun",glyph:"☉",color:0xffc777,radius:.2,body:"Sun"},
-        {id:"Moon",name:"Chandra",hi:"चंद्र",en:"Moon",glyph:"☽",color:0xb8d5ff,radius:.2*1737.4/696340,body:"Moon"},
-        {id:"Mars",name:"Mangala",hi:"मंगल",en:"Mars",glyph:"♂",color:0xff765f,radius:.2*3389.5/696340,body:"Mars"},
-        {id:"Mercury",name:"Budha",hi:"बुध",en:"Mercury",glyph:"☿",color:0x91e2c3,radius:.2*2439.7/696340,body:"Mercury"},
-        {id:"Jupiter",name:"Guru",hi:"गुरु",en:"Jupiter",glyph:"♃",color:0xf0c787,radius:.2*69911/696340,body:"Jupiter"},
-        {id:"Venus",name:"Shukra",hi:"शुक्र",en:"Venus",glyph:"♀",color:0xf4a7cc,radius:.2*6051.8/696340,body:"Venus"},
-        {id:"Saturn",name:"Shani",hi:"शनि",en:"Saturn",glyph:"♄",color:0xb7a6ff,radius:.2*58232/696340,body:"Saturn"},
-        {id:"Rahu",name:"Rahu",hi:"राहु",en:"North Node",glyph:"☊",color:0x9b8cff,radius:.001,body:null},
-        {id:"Ketu",name:"Ketu",hi:"केतु",en:"South Node",glyph:"☋",color:0x7d9bb8,radius:.001,body:null}
+        {id:"Sun",name:"Surya",hi:"सूर्य",en:"Sun",glyph:"☉",color:0xffc85a,radius:.2,body:"Sun"},
+        {id:"Moon",name:"Chandra",hi:"चंद्र",en:"Moon",glyph:"☽",color:0xc9ced6,radius:.2*1737.4/696340,body:"Moon"},
+        {id:"Mars",name:"Mangala",hi:"मंगल",en:"Mars",glyph:"♂",color:0xd66a50,radius:.2*3389.5/696340,body:"Mars"},
+        {id:"Mercury",name:"Budha",hi:"बुध",en:"Mercury",glyph:"☿",color:0xa7a39a,radius:.2*2439.7/696340,body:"Mercury"},
+        {id:"Jupiter",name:"Guru",hi:"गुरु",en:"Jupiter",glyph:"♃",color:0xd5ad7b,radius:.2*69911/696340,body:"Jupiter"},
+        {id:"Venus",name:"Shukra",hi:"शुक्र",en:"Venus",glyph:"♀",color:0xe8d8b2,radius:.2*6051.8/696340,body:"Venus"},
+        {id:"Saturn",name:"Shani",hi:"शनि",en:"Saturn",glyph:"♄",color:0xc2b08b,radius:.2*58232/696340,body:"Saturn"},
+        {id:"Rahu",name:"Rahu",hi:"राहु",en:"North Node",glyph:"☊",color:0x77718f,radius:.001,body:null},
+        {id:"Ketu",name:"Ketu",hi:"केतु",en:"South Node",glyph:"☋",color:0x81909d,radius:.001,body:null}
       ];
       // Compress physical diameter ratios for visibility while preserving their size order.
       const planetDisplayRatio=ratio=>.68+.32*Math.pow(ratio,.28);
@@ -1483,7 +1483,7 @@
           const [sx,sy]=p(start,outer),[ex,ey]=p(end,outer),[ix,iy]=p(end,inner),[jx,jy]=p(start,inner);
           return `M ${sx} ${sy} A ${outer} ${outer} 0 0 1 ${ex} ${ey} L ${ix} ${iy} A ${inner} ${inner} 0 0 0 ${jx} ${jy} Z`;
         };
-        const planetPalettes={Sun:["#fff3bd","#ffbb4c","#7e3315"],Moon:["#f5f7fb","#c2ccda","#49566c"],Mars:["#ffd0a0","#e36443","#5e1b14"],Mercury:["#f2dfbd","#a9977e","#403a35"],Jupiter:["#f8e4bf","#ce8f5e","#75402e"],Venus:["#fff0c8","#dfc89f","#725b42"],Saturn:["#f6dfb4","#c3a274","#58442e"],Rahu:["#ded7ff","#7564ae","#171624"],Ketu:["#dce8f5","#8193a6","#17202a"]};
+        const planetPalettes={Sun:["#fff1c2","#e9ad43","#7f351a"],Moon:["#f0f0eb","#aeb4bc","#4b515d"],Mars:["#efaa82","#bd543b","#572b28"],Mercury:["#ded8c9","#8e8d88","#3e4144"],Jupiter:["#f2ddb5","#c99a69","#70483a"],Venus:["#fff2d0","#ddcba4","#78634b"],Saturn:["#e9d8b5","#b9a17a","#5b4b37"],Rahu:["#c0bacd","#706b82","#282733"],Ketu:["#c4ccd1","#82909a","#303943"]};
         const planetGradients=bodies.map(body=>{
           const [light,mid,dark]=planetPalettes[body.id];
           return `<radialGradient id="planetGradient${body.id}" cx="30%" cy="28%" r="75%"><stop offset="0" stop-color="${light}"/><stop offset=".48" stop-color="${mid}"/><stop offset="1" stop-color="${dark}"/></radialGradient>`;
@@ -2344,16 +2344,16 @@
         const c=document.createElement("canvas");c.width=512;c.height=256;
         const ctx=c.getContext("2d");
         const palettes={
-          Sun:["#fff0a8","#ff9f38","#8e2914"],Moon:["#e3e7ed","#8995a8","#3d485c"],
-          Mars:["#e87551","#a53227","#451a20"],Mercury:["#aaa69e","#666c76","#292e39"],
-          Jupiter:["#efd2a5","#b9714c","#774439"],Venus:["#f3d9a1","#bd9c6a","#756147"],
-          Saturn:["#e9d8b7","#b59a72","#756046"],Rahu:["#77768f","#303348","#111421"],
+          Sun:["#fff3c2","#e9ad43","#8e3b18"],Moon:["#f1f1ec","#aeb4bc","#4b515d"],
+          Mars:["#e69a72","#b94c38","#512426"],Mercury:["#d5d0c4","#858783","#363a3e"],
+          Jupiter:["#f0d7b1","#c48d60","#70453a"],Venus:["#fff0c8","#dfcba2","#78634b"],
+          Saturn:["#e4d3b1","#b8a078","#5d4c37"],Rahu:["#777482","#373542","#14151c"],
           Ketu:["#b6c4d2","#64768a","#202a39"]
         };
         const [light,mid,dark]=palettes[id];
         const base=ctx.createLinearGradient(0,0,0,c.height);base.addColorStop(0,light);base.addColorStop(.52,mid);base.addColorStop(1,dark);
         ctx.fillStyle=base;ctx.fillRect(0,0,c.width,c.height);
-        const banded=["Sun","Jupiter","Saturn","Venus"].includes(id);
+        const banded=["Jupiter","Saturn","Venus"].includes(id);
         if(banded) {
           const bands=id==="Sun"?18:id==="Jupiter"?24:id==="Saturn"?30:12;
           for(let i=0;i<bands;i++) {
@@ -2427,7 +2427,7 @@
           const mesh=new THREE.Mesh(geom,mat);mesh.userData={id:body.id};scene.add(mesh);
           const hitMesh=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false}));
           hitMesh.userData={id:body.id};scene.add(hitMesh);
-          const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:body.color,transparent:true,opacity:body.id==="Sun"?.82:.42,depthWrite:false,blending:THREE.AdditiveBlending}));
+          const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,color:body.color,transparent:true,opacity:body.id==="Sun"?.38:.2,depthWrite:false,blending:THREE.AdditiveBlending}));
           sprite.scale.set(bodyRadius*3.2,bodyRadius*3.2,1);mesh.add(sprite);
           const ringLayers=[];
           if(body.id==="Saturn") {
