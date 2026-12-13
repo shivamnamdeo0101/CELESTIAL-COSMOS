@@ -1,0 +1,163 @@
+<div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">✳</div>
+        <div><div class="brand-name">CELESTIAL COSMOS</div><div class="brand-sub" id="brandSubtitle">VEDIC CELESTIAL OBSERVATORY</div></div>
+      </div>
+      <div class="top-context">
+        <div class="context-item"><span class="context-icon">⌖</span><span><span class="context-label" data-i18n="observingFrom">OBSERVING FROM</span><span id="headerLocation">Ujjain, India</span></span></div>
+        <div class="context-item"><span class="context-icon">◷</span><span><span class="context-label" data-i18n="localSky">LOCAL SKY</span><span id="headerClock">--:--:-- IST</span></span></div>
+        <div class="live-pill"><span class="live-dot"></span><span id="liveState">EPHEMERIS READY</span></div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Sky controls" data-i18n-aria="skyControls">
+      <div class="selectors">
+        <div class="place-search-wrap">
+          <div class="place-search">
+            <label class="sr-only" for="placeSearch" data-i18n="placeSearchLabel">स्थान खोजें</label>
+            <input class="control" id="placeSearch" type="search" autocomplete="off" placeholder="शहर या स्थान खोजें" aria-label="स्थान खोजें" data-i18n-placeholder="placeSearchPlaceholder" data-i18n-aria="placeSearchLabel" aria-controls="placeResults" aria-autocomplete="list">
+            <button class="place-search-button" id="placeSearchButton" type="button" aria-label="स्थान खोजें" data-i18n-aria="placeSearchButton">⌕</button>
+            <div class="place-results" id="placeResults" role="listbox" aria-live="polite" aria-label="स्थान खोज परिणाम"></div>
+          </div>
+          <a class="place-search-attribution" href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener noreferrer" data-i18n="placeSearchAttribution">स्थान खोज: Open-Meteo Geocoding API</a>
+        </div>
+        <label class="control location-control"><span style="color:var(--gold)">⌖</span>
+          <select id="location" aria-label="Observing location" data-i18n-aria="observingLocation">
+            <option value="23.1765,75.7885,Asia/Kolkata,Ujjain, India" data-hi="उज्जैन, भारत">Ujjain, India</option>
+            <option value="28.6139,77.2090,Asia/Kolkata,New Delhi, India" selected data-hi="नई दिल्ली, भारत">New Delhi, India</option>
+            <option value="19.0760,72.8777,Asia/Kolkata,Mumbai, India" data-hi="मुंबई, भारत">Mumbai, India</option>
+            <option value="13.0827,80.2707,Asia/Kolkata,Chennai, India" data-hi="चेन्नई, भारत">Chennai, India</option>
+            <option value="12.9716,77.5946,Asia/Kolkata,Bengaluru, India" data-hi="बेंगलुरु, भारत">Bengaluru, India</option>
+            <option value="17.3850,78.4867,Asia/Kolkata,Hyderabad, India" data-hi="हैदराबाद, भारत">Hyderabad, India</option>
+            <option value="22.5726,88.3639,Asia/Kolkata,Kolkata, India" data-hi="कोलकाता, भारत">Kolkata, India</option>
+            <option value="51.5072,-0.1276,Europe/London,London, UK" data-hi="लंदन, यूके">London, UK</option>
+            <option value="40.7128,-74.0060,America/New_York,New York, USA" data-hi="न्यूयॉर्क, अमेरिका">New York, USA</option>
+            <option value="35.6762,139.6503,Asia/Tokyo,Tokyo, Japan" data-hi="टोक्यो, जापान">Tokyo, Japan</option>
+          </select>
+        </label>
+        <label class="control location-control" aria-label="Time zone selector" data-i18n-aria="timeZoneSelector"><span style="color:var(--gold)">◷</span>
+          <select id="timezone" aria-label="Time zone" data-i18n-aria="timeZone">
+            <option value="UTC" data-hi="UTC · सार्वभौमिक">UTC · Universal</option>
+            <option value="Asia/Kolkata" selected data-hi="IST · भारत">IST · India</option>
+            <option value="Asia/Kathmandu" data-hi="NPT · काठमांडू">NPT · Kathmandu</option>
+            <option value="Asia/Dubai" data-hi="GST · दुबई">GST · Dubai</option>
+            <option value="Asia/Singapore" data-hi="SGT · सिंगापुर">SGT · Singapore</option>
+            <option value="Asia/Tokyo" data-hi="JST · टोक्यो">JST · Tokyo</option>
+            <option value="Europe/London" data-hi="UK · लंदन">UK · London</option>
+            <option value="Europe/Berlin" data-hi="CET · बर्लिन">CET · Berlin</option>
+            <option value="America/New_York" data-hi="ET · न्यूयॉर्क">ET · New York</option>
+            <option value="America/Chicago" data-hi="CT · शिकागो">CT · Chicago</option>
+            <option value="America/Los_Angeles" data-hi="PT · लॉस एंजेलिस">PT · Los Angeles</option>
+            <option value="Australia/Sydney" data-hi="AET · सिडनी">AET · Sydney</option>
+          </select>
+        </label>
+        <input class="control" id="dateInput" type="date" aria-label="Date" data-i18n-aria="date">
+        <input class="control" id="timeInput" type="time" aria-label="Local time" data-i18n-aria="localTime" step="1">
+        <button class="apply-controls-button" id="applyControls" type="button" data-i18n="applyControls" disabled>लागू करें</button>
+      </div>
+      <div class="view-actions">
+        <label class="sr-only" for="languageSelect" data-i18n="languageLabel">भाषा</label>
+        <select class="control" id="languageSelect" aria-label="भाषा चुनें" data-i18n-aria="languageLabel">
+          <option value="hi" selected>हिन्दी</option>
+          <option value="en">English</option>
+        </select>
+        <span class="view-tag" data-i18n="view">VIEW</span>
+        <button class="icon-button active" id="toggleOrbits" title="Toggle planetary trails" aria-label="Toggle planetary trails" data-i18n-title="toggleTrails" data-i18n-aria="toggleTrails">◎</button>
+        <button class="icon-button active" id="toggleLabels" title="Toggle planet labels" aria-label="Toggle planet labels" data-i18n-title="toggleLabels" data-i18n-aria="toggleLabels">Aa</button>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <section class="stage-column">
+        <div class="stage-heading">
+          <div><div class="eyebrow" data-i18n="liveSky">LIVE GEOCENTRIC SKY · LAHIRI AYANAMSA</div><h1 data-i18n="planetaryPositions">Planetary positions</h1><div class="stage-caption" id="stageCaption" data-i18n="mapCaption">Shared longitude map · radial lanes are schematic</div></div>
+          <div class="ephem-badge"><strong>●</strong> <span data-i18n="astronomyEngine">ASTRONOMY ENGINE</span> <span style="color:#58647b">/</span> <span data-i18n="geocentric">GEOCENTRIC</span></div>
+        </div>
+        <div class="universe sky-night" id="universeStage">
+          <canvas id="universe" aria-label="Interactive three-dimensional geocentric sky" data-i18n-aria="canvasLabel"></canvas>
+          <div class="playback-controls" role="group" aria-label="Playback controls">
+            <div class="time-step" aria-label="Playback step" data-i18n-aria="playbackStep">
+              <button class="step-btn" type="button" data-unit="second" aria-label="Advance 1 second">1s</button>
+              <button class="step-btn" type="button" data-unit="minute" aria-label="Advance 1 minute">1m</button>
+              <button class="step-btn" type="button" data-unit="hour" aria-label="Advance 1 hour">1h</button>
+              <button class="step-btn selected" type="button" data-unit="day" aria-label="Advance 1 day">1d</button>
+              <button class="step-btn" type="button" data-unit="week" aria-label="Advance 1 week" data-i18n-aria="stepWeek">1w</button>
+              <button class="step-btn" type="button" data-unit="month" aria-label="Advance 1 month">1mo</button>
+              <button class="step-btn" type="button" data-unit="year" aria-label="Advance 1 year">1y</button>
+            </div>
+            <button class="play-button" id="playTimeline" type="button" aria-label="Play timeline" data-i18n-aria="playTimeline">▶</button>
+          </div>
+          <svg class="zodiac-wheel" id="zodiacWheel" viewBox="-75 -75 650 650" aria-label="Rashi, Nakshatra, and Pada celestial rings" data-i18n-aria="wheelLabel"></svg>
+          <div class="cosmic-art" id="cosmicArt" aria-hidden="true"></div>
+          <div class="earth-label" id="earthLabel" aria-hidden="true"><span>EARTH</span><span>पृथ्वी</span></div>
+          <div class="planet-tooltip" id="planetTooltip" role="tooltip" aria-live="polite"></div>
+          <div class="legend" id="planetLegend"></div>
+          <div class="stage-hint"><span data-i18n="longitudeAngular">LONGITUDE IS ANGULAR</span> <span style="color:#c3a676">·</span> <span data-i18n="schematicLanes">RADIAL LANES SCHEMATIC</span> <span style="color:#c3a676">·</span> <span data-i18n="tooltipHint">Move across the Chakra to explore planets and houses.</span></div>
+        </div>
+        <div class="chart-zoom-controls" role="group" aria-label="Chart zoom controls" data-i18n-aria="zoomControls">
+          <span class="chart-zoom-label" data-i18n="zoom">ZOOM</span>
+          <button class="icon-button" id="zoomOut" type="button" title="Zoom out" aria-label="Zoom out" data-i18n-title="zoomOut" data-i18n-aria="zoomOut">−</button>
+          <output class="chart-zoom-level" id="zoomLevel" aria-live="polite">100%</output>
+          <button class="icon-button" id="zoomIn" type="button" title="Zoom in" aria-label="Zoom in" data-i18n-title="zoomIn" data-i18n-aria="zoomIn">+</button>
+          <button class="icon-button" id="resetView" type="button" title="Reset chart view" aria-label="Reset chart view" data-i18n-title="zoomReset" data-i18n-aria="zoomReset">↺</button>
+        </div>
+        <section class="chart-reading-guide" aria-labelledby="chartGuideTitle">
+          <div class="chart-guide-heading">
+            <span class="chart-guide-direction" data-i18n="guideCenter">← CENTER · INNER</span>
+            <h2 id="chartGuideTitle" data-i18n="chartGuideTitle">READ FROM CENTER TO OUTER RING</h2>
+            <span class="chart-guide-direction" data-i18n="guideOuter">OUTER · LORDS →</span>
+          </div>
+          <div class="chart-guide-steps">
+            <article class="chart-guide-step"><div class="chart-guide-step-index">01</div><div class="chart-guide-step-title" data-i18n="guidePlanetsTitle">Planets &amp; orbits</div><div class="chart-guide-step-copy" data-i18n="guidePlanetsCopy">Planet marker = its current sidereal longitude. Orbit lanes are schematic; select a planet for details.</div></article>
+            <article class="chart-guide-step"><div class="chart-guide-step-index">02</div><div class="chart-guide-step-title" data-i18n="guideRashiTitle">Rashi + Bhava</div><div class="chart-guide-step-copy" data-i18n="guideRashiCopy">Each sector pairs a zodiac sign with a house number counted from Lagna.</div></article>
+            <article class="chart-guide-step"><div class="chart-guide-step-index">03</div><div class="chart-guide-step-title" data-i18n="guideHouseLordTitle">Bhava lord</div><div class="chart-guide-step-copy" data-i18n="guideHouseLordCopy">The adjacent H# · planet band names the ruler of each house's sign.</div></article>
+            <article class="chart-guide-step"><div class="chart-guide-step-index">04</div><div class="chart-guide-step-title" data-i18n="guideNakshatraTitle">Nakshatra + Pada</div><div class="chart-guide-step-copy" data-i18n="guideNakshatraCopy">The highlighted Nakshatra belongs to the Moon. The next ring shows each Pada's traditional name sound.</div></article>
+            <article class="chart-guide-step"><div class="chart-guide-step-index">05</div><div class="chart-guide-step-title" data-i18n="guideNakLordTitle">Nakshatra lord</div><div class="chart-guide-step-copy" data-i18n="guideNakLordCopy">The outermost colored band shows the ruling planet for each Nakshatra.</div></article>
+          </div>
+          <div class="chart-guide-example"><strong data-i18n="guideNameExampleTitle">Name-syllable example</strong> <span id="chartGuideExample"></span></div>
+        </section>
+        <div class="tooltip-dock" id="tooltipDock"></div>
+      </section>
+
+      <aside class="side-panel">
+        <section class="card">
+          <div class="card-head"><div class="card-title" data-i18n="panchang">Panchang</div><div class="card-kicker" id="panchangDate">LOCAL ALMANAC</div></div>
+          <div class="panchang-grid">
+            <div class="panchang-item"><div class="panchang-label" data-i18n="tithi">Tithi</div><div class="panchang-value accent" id="tithiValue">—</div><div class="panchang-meta" id="tithiMeta">—</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="paksha">Paksha</div><div class="panchang-value" id="pakshaValue">—</div><div class="panchang-meta" data-i18n="lunarFortnight">Lunar fortnight</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="nakshatra">Nakshatra</div><div class="panchang-value" id="nakValue">—</div><div class="panchang-meta" id="nakMeta">—</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="yoga">Yoga</div><div class="panchang-value" id="yogaValue">—</div><div class="panchang-meta" id="yogaMeta">Sun + Moon</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="karana">Karana</div><div class="panchang-value" id="karanaValue">—</div><div class="panchang-meta" data-i18n="halfTithi">Half-tithi division</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="moonRashi">Rashi · Moon</div><div class="panchang-value" id="moonRashi">—</div><div class="panchang-meta" id="moonPada">—</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="sunrise">Sunrise</div><div class="panchang-value" id="sunriseValue">—</div><div class="panchang-meta" data-i18n="localHorizon">Local horizon</div></div>
+            <div class="panchang-item"><div class="panchang-label" data-i18n="sunset">Sunset</div><div class="panchang-value" id="sunsetValue">—</div><div class="panchang-meta" data-i18n="localHorizon">Local horizon</div></div>
+          </div>
+          <div class="method-note"><strong data-i18n="computedAlmanac">Computed almanac.</strong> <span data-i18n="almanacNote">Tithi, Yoga &amp; Karana from geocentric sidereal longitudes. Regional festival dates and ritual timings may differ; verify locally.</span></div>
+        </section>
+
+        <section class="card" aria-labelledby="manglikTitle">
+          <div class="card-head"><div class="card-title" id="manglikTitle" data-i18n="manglikTitle">Mangal Dosha check</div><div class="card-kicker" data-i18n="selectedChart">SELECTED CHART</div></div>
+          <div class="manglik-result" aria-live="polite">
+            <div class="manglik-status-icon" id="manglikStatusIcon" aria-hidden="true">✓</div>
+            <div><div class="manglik-status" id="manglikStatus">—</div><div class="manglik-meta" id="manglikSummary">—</div></div>
+          </div>
+          <div class="manglik-rows">
+            <div class="manglik-row"><div class="manglik-row-label" data-i18n="fromAscendant">FROM ASCENDANT</div><div class="manglik-row-value" id="manglikLagna">—</div></div>
+            <div class="manglik-row"><div class="manglik-row-label" data-i18n="fromMoon">FROM MOON</div><div class="manglik-row-value" id="manglikMoon">—</div></div>
+            <div class="manglik-row"><div class="manglik-row-label" data-i18n="fromVenus">FROM VENUS</div><div class="manglik-row-value" id="manglikVenus">—</div></div>
+          </div>
+          <div class="manglik-conclusion" id="manglikConclusion" aria-live="polite">—</div>
+          <div class="manglik-rules" id="manglikRules"></div>
+          <div class="manglik-note" id="manglikNote">—</div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div class="card-title" data-i18n="skyAlmanac">Sky almanac</div><div class="card-kicker" id="eventsDate">LOCAL OBSERVANCES</div></div>
+          <div class="events" id="eventsList"></div>
+        </section>
+      </aside>
+    </main>
+    <footer class="footer"><span data-i18n="footerMethod">POSITIONS: ASTRONOMY ENGINE · SIDEREAL LONGITUDE: LAHIRI AYANAMSA</span><span data-i18n="footerDisclaimer">ASTRONOMICAL VISUALIZATION · NOT A SUBSTITUTE FOR A REGIONAL PANCHANG</span></footer>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
