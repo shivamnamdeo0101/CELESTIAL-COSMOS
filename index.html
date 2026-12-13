@@ -138,7 +138,7 @@
       background:
         radial-gradient(ellipse at 50% 50%, #07101d 0, #030812 76%, #02050a 100%);
     }
-    #universe { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; cursor: grab; }
+    #universe { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
     #universe:active { cursor: grabbing; }
     .universe::before {
       content: ""; position: absolute; left: 50%; top: 49%; width: 70%; aspect-ratio: 1;
@@ -197,7 +197,7 @@
     @media (prefers-reduced-motion: reduce) { .glow-star { animation: none; } }
     .zodiac-wheel {
       position: absolute; z-index: 2; left: 50%; top: 50%; width: min(100%, 1240px); max-height: 100%; aspect-ratio: 1;
-      transform: translate(-50%, -50%); pointer-events: none; overflow: visible;
+      transform: translate(-50%, -50%); pointer-events: auto; overflow: visible;
       filter: drop-shadow(0 0 12px #9a8bff0c);
     }
     .wheel-circle { fill: none; stroke: #8797b218; stroke-width: .8; }
@@ -223,9 +223,9 @@
     .current-time-marker { fill: #fff3d4; stroke: #15111a; stroke-width: 1.3; filter: drop-shadow(0 0 4px #fff0c4); }
     .solar-time-label { fill: #bb9c78; font: 6px var(--mono); text-anchor: middle; paint-order: stroke; stroke: #090d17; stroke-width: 2px; }
     .ring-tick { stroke: #bac5de23; stroke-width: .7; }
-    .ring-hit { stroke: transparent; stroke-width: 8; pointer-events: stroke; cursor: pointer; }
-    .ring-hit:focus-visible { stroke: #e9bd73; stroke-width: 2; }
-    .ring-hit:active { stroke: #f3d9a4; stroke-width: 3; }
+    .ring-hit { stroke: #fff0c4; stroke-opacity: .001; stroke-width: 8; pointer-events: all; cursor: pointer; }
+    .ring-hit:focus-visible { stroke: #e9bd73; stroke-opacity: 1; stroke-width: 2; }
+    .ring-hit:active { stroke: #f3d9a4; stroke-opacity: 1; stroke-width: 3; }
     .nak-pada-label { fill: #d7dff0; font: 7px var(--mono); text-anchor: middle; dominant-baseline: middle; pointer-events: none; paint-order: stroke; stroke: #090d17; stroke-width: 2px; }
     .ring-tick.major { stroke: #e9bd7358; stroke-width: 1.15; }
     .ring-tick.nak-active { stroke: #e9bd7380; stroke-width: 1.15; }
@@ -265,6 +265,7 @@
     .degree-label { fill: #8e98b1; font: 7px var(--mono); text-anchor: middle; dominant-baseline: middle; }
     .wheel-center { fill: #e9bd73; opacity: .8; }
     .planet-marker { fill: #07101a; stroke-width: 1.3; }
+    .planet-visual { pointer-events: none; }
     .planet-body { stroke: #e7edf7a8; stroke-width: .7; filter: drop-shadow(0 0 3px var(--planet-glow)); }
     .universe.three-dimensional .planet-marker .planet-visual { opacity: 0; }
     .planet-body.saturn-ring { fill: none; stroke: #d7c6a5; stroke-width: 2; opacity: .8; }
@@ -285,6 +286,13 @@
       background: #0a0f1af5; box-shadow: 0 10px 32px #000b; backdrop-filter: blur(14px);
     }
     .planet-tooltip.visible { display: block; }
+    .tooltip-dismiss {
+      position: absolute; top: 5px; right: 5px; z-index: 2; display: none; place-items: center;
+      width: 30px; height: 30px; border: 1px solid #9aabc94d; border-radius: 6px;
+      background: #111827; color: #d7dced; font-size: 19px; line-height: 1; cursor: pointer;
+    }
+    .planet-tooltip.pinned .tooltip-dismiss { display: grid; }
+    .tooltip-dismiss:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .tooltip-dock:empty { display: none; }
     .tooltip-dock:not(:empty) { margin-top: 8px; }
     .tooltip-dock .planet-tooltip {
@@ -306,6 +314,11 @@
     .tooltip-layout { display: grid; grid-template-columns: minmax(145px, .8fr) minmax(0, 1.2fr); gap: 5px; align-items: start; margin-top: 4px; }
     .tooltip-content { display: grid; grid-template-columns: 1fr; gap: 3px; min-width: 0; }
     .tooltip-section { min-width: 0; border: 1px solid #aebfe218; border-radius: 4px; padding: 3px 4px; background: #10172570; }
+    .tooltip-section.chart-line-descriptions { border-color: #e9bd7340; background: #e9bd7309; }
+    .chart-line-description-list { display: grid; gap: 5px; margin-top: 5px; }
+    .chart-line-description-item { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 7px; color: #b2bdd1; line-height: 1.4; }
+    .chart-line-swatch { display: block; width: 28px; margin-top: 6px; border-top: 2px dashed var(--line-color); }
+    .chart-line-description-item strong { color: #e0e6f2; font-weight: 600; }
     .tooltip-section-title { color: #e2c17f; font: 7px var(--mono); letter-spacing: 0; }
     .tooltip-copy { color: #b2bdd1; font-size: 7px; line-height: 1.25; margin-top: 2px; overflow-wrap: anywhere; }
     .tooltip-logic { margin-top: 4px; border: 1px solid #e9bd7330; border-radius: 5px; background: #e9bd7308; }
@@ -332,18 +345,29 @@
     .kundli-mini-legend { display: flex; flex-wrap: wrap; gap: 2px 5px; justify-content: center; margin-top: 3px; color: #9da9c0; font-size: 6px; }
     .kundli-mini-legend span { white-space: nowrap; }
     @media (max-width: 700px) {
-      .tooltip-layout { grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); gap: 4px; }
+      .tooltip-layout { grid-template-columns: 1fr; gap: 8px; }
       .tooltip-content { gap: 2px; }
-      .tooltip-section { padding: 3px; }
-      .kundli-mini { width: min(100%, 150px); }
-      .kundli-mini-legend { font-size: 5px; gap: 2px 3px; }
+      .tooltip-section { padding: 6px; }
+      .tooltip-section-title { font-size: 10px; }
+      .tooltip-copy, .tooltip-logic-row { font-size: 10px; }
+      .tooltip-logic summary { font-size: 10px; }
+      .tooltip-detail { font-size: 10px; }
+      .tooltip-title { font-size: 13px; }
+      .tooltip-sign { font-size: 10px; }
+      .tooltip-caution { font-size: 9px; }
+      .kundli-mini { width: min(100%, 220px); }
+      .kundli-mini-legend { font-size: 9px; gap: 3px 5px; }
+      .planet-tooltip { padding: 10px; }
+      .zodiac-wheel { touch-action: pan-y; }
+      .ring-hit { stroke-width: 16; }
+      .planet-hover-target { stroke-width: 12; }
     }
     @media (max-width: 430px) {
-      .planet-tooltip { padding: 6px; }
-      .tooltip-layout { grid-template-columns: minmax(120px, .8fr) minmax(0, 1.2fr); gap: 3px; }
-      .tooltip-section-title { font-size: 6px; }
-      .tooltip-copy { font-size: 6px; }
-      .kundli-mini { width: min(100%, 132px); }
+      .planet-tooltip { padding: 10px; }
+      .tooltip-layout { grid-template-columns: 1fr; gap: 8px; }
+      .tooltip-section-title, .tooltip-copy, .tooltip-logic-row { font-size: 10px; }
+      .tooltip-detail { font-size: 10px; }
+      .kundli-mini { width: min(100%, 190px); }
     }
     .earth-label {
       position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, calc(-50% + var(--earth-label-offset, 14px))) scale(var(--earth-label-scale, 1));
@@ -360,21 +384,22 @@
     .legend-item { display: flex; gap: 6px; align-items: center; color: #a4aec4; font: 9px var(--mono); }
     .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
     .stage-hint { position: absolute; right: 12px; bottom: 16px; z-index: 3; color: #74809a; font: 9px var(--mono); }
-    .timeline {
-      border: 1px solid var(--line); border-radius: 12px; padding: 14px 17px 15px; margin-top: 12px;
-      background: linear-gradient(110deg, #121827d9, #0d111be8); box-shadow: 0 12px 35px #00000016;
+    .playback-controls {
+      position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; align-items: center; gap: 3px;
+      padding: 4px; border: 1px solid var(--line); border-radius: 9px;
+      background: #0c111bd9; backdrop-filter: blur(12px);
     }
-    .timeline-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .timeline-title { color: #bac3d8; font: 10px var(--mono); letter-spacing: .08em; }
-    .timeline-date { color: var(--gold); font: 10px var(--mono); }
-    .timeline-row { display: flex; align-items: center; gap: 10px; }
-    .play-button { width: 29px; height: 29px; border: 1px solid #e9bd7354; color: var(--gold); background: #e9bd730b; border-radius: 50%; cursor: pointer; }
+    .play-button {
+      width: 32px; height: 32px; flex: 0 0 32px; border: 1px solid #e9bd7354; color: var(--gold);
+      background: #e9bd730b; border-radius: 50%; cursor: pointer; touch-action: manipulation;
+    }
     .play-button:hover { background: #e9bd7322; }
-    input[type="range"] { accent-color: var(--gold); flex: 1; min-width: 60px; height: 3px; cursor: pointer; }
-    .time-step { display: flex; gap: 4px; align-items: center; }
-    .step-btn { background: none; border: 0; color: #7e8aa3; cursor: pointer; font-size: 10px; padding: 3px; }
-    .step-btn.selected { color: var(--gold); }
-    .timeline-labels { display: flex; justify-content: space-between; color: #657089; font: 8px var(--mono); padding: 7px 0 0 40px; }
+    .time-step { display: flex; gap: 2px; align-items: center; }
+    .step-btn {
+      min-width: 27px; min-height: 32px; padding: 4px; border: 1px solid transparent; border-radius: 6px;
+      color: #7e8aa3; background: none; cursor: pointer; font: 10px var(--mono); touch-action: manipulation;
+    }
+    .step-btn:hover, .step-btn.selected { color: var(--gold); background: #e9bd7312; border-color: #e9bd7330; }
     .side-panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; align-items: start; }
     .card { border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, #111725f2, #0c111bf2); overflow: hidden; box-shadow: 0 12px 35px #00000017; }
     .card-head { display: flex; align-items: center; justify-content: space-between; padding: 13px 14px 10px; border-bottom: 1px solid #9aabc916; }
@@ -451,8 +476,8 @@
     .house-ruler { fill: #aab4ca; font: 6px var(--mono); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
     .relation-line { fill: none; stroke: #e9bd73; stroke-width: 1.1; stroke-dasharray: 4 5; opacity: .8; pointer-events: none; animation: relation-flow 2.4s linear infinite; }
     .relation-line.aspect { stroke: #a99aff; }
-    .relation-line.lord { stroke: #80d5ca; }
-    .relation-line.rashi-lord { stroke: #70cfc0; }
+    .relation-line.lord { stroke: #45d6c5; }
+    .relation-line.rashi-lord { stroke: #ffc857; }
     .relation-line.nakshatra-lord { stroke: #76aee8; }
     .relation-line.conjunction { stroke: #f5a982; }
     .relation-line.occupant { stroke: #f5a982; }
@@ -517,13 +542,15 @@
       .place-search { width: 100%; }
       .place-search input { width: 100%; min-width: 0; flex: 1; }
       .place-results { width: 100%; }
-      .control { min-width: 0; min-height: 40px; padding: 0 8px; font-size: 10px; }
+      .control { min-width: 0; min-height: 44px; padding: 0 8px; font-size: 10px; }
       .location-control { order: 0; width: 100%; min-width: 0; }
       .location-control select { width: 100%; min-width: 0; }
       .selectors input[type="date"], .selectors input[type="time"] { width: 100%; min-width: 0; }
       .view-actions { width: 100%; margin-left: 0; justify-content: flex-end; gap: 6px; }
       .view-tag { margin-right: auto; }
-      .icon-button { min-width: 40px; height: 40px; }
+      .icon-button { min-width: 44px; height: 44px; }
+      .apply-controls-button, .place-search-button, .play-button, .step-btn { min-height: 44px; }
+      .step-btn { min-width: 40px; }
       .stage-heading { flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 3px 10px; }
       .stage-heading h1 { margin-top: 5px; }
       .stage-caption { line-height: 1.45; }
@@ -549,12 +576,9 @@
       .manglik-row:last-child { border-bottom: 0; }
       .stage-heading h1 { font-size: 18px; }
       .ephem-badge { font-size: 8px; }
-      .timeline { padding: 12px 12px 13px; }
-      .timeline-row { gap: 8px; }
-      .play-button, .timeline-row .icon-button { width: 40px; height: 40px; flex: 0 0 40px; }
-      .timeline-labels { flex-wrap: wrap; align-items: center; gap: 7px 8px; padding: 9px 0 0; }
-      .timeline-labels > #rangeOffset { order: 1; flex: 1 0 100%; text-align: center; }
-      .time-step { order: 2; margin-left: auto; }
+      .playback-controls { top: 8px; right: 8px; gap: 2px; padding: 3px; }
+      .play-button { width: 44px; height: 44px; flex-basis: 44px; }
+      .step-btn { min-width: 32px; min-height: 44px; padding: 3px; font-size: 9px; }
       .footer { flex-direction: column; gap: 5px; }
     }
   </style>
@@ -638,6 +662,18 @@
         </div>
         <div class="universe sky-night" id="universeStage">
           <canvas id="universe" aria-label="Interactive three-dimensional geocentric sky" data-i18n-aria="canvasLabel"></canvas>
+          <div class="playback-controls" role="group" aria-label="Playback controls">
+            <div class="time-step" aria-label="Playback step" data-i18n-aria="playbackStep">
+              <button class="step-btn" type="button" data-unit="second" aria-label="Advance 1 second">1s</button>
+              <button class="step-btn" type="button" data-unit="minute" aria-label="Advance 1 minute">1m</button>
+              <button class="step-btn" type="button" data-unit="hour" aria-label="Advance 1 hour">1h</button>
+              <button class="step-btn selected" type="button" data-unit="day" aria-label="Advance 1 day">1d</button>
+              <button class="step-btn" type="button" data-unit="week" aria-label="Advance 1 week" data-i18n-aria="stepWeek">1w</button>
+              <button class="step-btn" type="button" data-unit="month" aria-label="Advance 1 month">1mo</button>
+              <button class="step-btn" type="button" data-unit="year" aria-label="Advance 1 year">1y</button>
+            </div>
+            <button class="play-button" id="playTimeline" type="button" aria-label="Play timeline" data-i18n-aria="playTimeline">▶</button>
+          </div>
           <svg class="zodiac-wheel" id="zodiacWheel" viewBox="-75 -75 650 650" aria-label="Rashi, Nakshatra, and Pada celestial rings" data-i18n-aria="wheelLabel"></svg>
           <div class="cosmic-art" id="cosmicArt" aria-hidden="true"></div>
           <div class="earth-label" id="earthLabel" aria-hidden="true"><span>EARTH</span><span>पृथ्वी</span></div>
@@ -668,23 +704,6 @@
           <div class="chart-guide-example"><strong data-i18n="guideNameExampleTitle">Name-syllable example</strong> <span id="chartGuideExample"></span></div>
         </section>
         <div class="tooltip-dock" id="tooltipDock"></div>
-        <section class="timeline" aria-label="Timeline playback" data-i18n-aria="timeline">
-          <div class="timeline-head"><div class="timeline-title">⟲ &nbsp; <span data-i18n="timeline">CELESTIAL TIMELINE</span></div><div class="timeline-date" id="timelineDate">—</div></div>
-          <div class="timeline-row">
-            <button class="play-button" id="playTimeline" aria-label="Play timeline" data-i18n-aria="playTimeline">▶</button>
-            <input id="timelineRange" type="range" min="-31622400" max="31622400" step="1" value="0" aria-label="Move through time around selected date" data-i18n-aria="moveTimeline">
-            <button class="icon-button" id="dayLoopToggle" aria-pressed="false" title="Loop one local day" data-i18n-title="loopDay">24H</button>
-          </div>
-          <div class="timeline-labels"><span id="timelineStartLabel">−1 YEAR</span><span id="rangeOffset">FROM SELECTED DATE</span><div class="time-step" aria-label="Playback step" data-i18n-aria="playbackStep">
-            <button class="step-btn" data-unit="second" aria-label="Advance 1 second">1s</button>
-            <button class="step-btn" data-unit="minute" aria-label="Advance 1 minute">1m</button>
-            <button class="step-btn" data-unit="hour" aria-label="Advance 1 hour">1h</button>
-            <button class="step-btn selected" data-unit="day" aria-label="Advance 1 day">1d</button>
-            <button class="step-btn" data-unit="week" aria-label="Advance 1 week" data-i18n-aria="stepWeek">1w</button>
-            <button class="step-btn" data-unit="month" aria-label="Advance 1 month">1mo</button>
-            <button class="step-btn" data-unit="year" aria-label="Advance 1 year">1y</button>
-          </div><span id="timelineEndLabel">+1 YEAR</span></div>
-        </section>
       </section>
 
       <aside class="side-panel">
@@ -760,10 +779,10 @@
       ];
       const translations = {
         en: {
-          liveSky:"LIVE GEOCENTRIC SKY · LAHIRI AYANAMSA", planetaryPositions:"Planetary positions", mapCaption:"Planet diameters are to scale · orbital lanes are schematic", astronomyEngine:"ASTRONOMY ENGINE", geocentric:"GEOCENTRIC", longitudeAngular:"LONGITUDE IS ANGULAR", schematicLanes:"RADIAL LANES SCHEMATIC", hoverPlanet:"HOVER A PLANET", timeline:"CELESTIAL TIMELINE", panchang:"Panchang", tithi:"Tithi", paksha:"Paksha", lunarFortnight:"Lunar fortnight", nakshatra:"Nakshatra", yoga:"Yoga", halfTithi:"Half-tithi division", moonRashi:"Rashi · Moon", sunrise:"Sunrise", sunset:"Sunset", localHorizon:"Local horizon", computedAlmanac:"Computed almanac.", almanacNote:"Tithi, Yoga & Karana from geocentric sidereal longitudes. Regional festival dates and ritual timings may differ; verify locally.", livePositions:"Live positions", grahaSidereal:"9 GRAHAS · SIDEREAL", celestialFix:"CELESTIAL FIX", rashi:"RASHI", longitude:"LONGITUDE", pada:"PADA", skyAlmanac:"Sky almanac", footerMethod:"POSITIONS: ASTRONOMY ENGINE · SIDEREAL LONGITUDE: LAHIRI AYANAMSA", footerDisclaimer:"ASTRONOMICAL VISUALIZATION · NOT A SUBSTITUTE FOR A REGIONAL PANCHANG", brandSubtitle:"CELESTIAL OBSERVATORY", observingFrom:"OBSERVING FROM", localSky:"LOCAL SKY", skyControls:"Sky controls", observingLocation:"Observing location", timeZoneSelector:"Time zone selector", timeZone:"Time zone", date:"Date", localTime:"Local time", view:"VIEW", toggleTrails:"Toggle planetary trails", toggleLabels:"Toggle planet labels", resetView:"Reset view", canvasLabel:"Interactive three-dimensional geocentric sky", wheelLabel:"Rashi, Nakshatra, and Pada celestial rings", playTimeline:"Play timeline", moveTimeline:"Move through time around selected date", loopDay:"Loop one local day", playbackStep:"Playback step", localAlmanac:"LOCAL ALMANAC", localObservances:"LOCAL OBSERVANCES", selectedDate:"SELECTED DATE", liveEphemeris:"EPHEMERIS READY", approximateMode:"APPROX. MODE", engineOffline:"3D ENGINE OFFLINE", computedEvents:"Tithi-based observance indicator", lunar:"LUNAR", abhijit:"Abhijit Muhurta", abhijitSub:"Approx. midday window · confirm local convention", rahuKaal:"Rahu Kaal", rahuSub:"Approx. {day} segment · avoid auspicious starts", ekadashi:"Ekadashi observance", purnima:"Purnima", amavasya:"Amavasya", noObservance:"No major lunar observance", janmaAkshar:"Janma naam akshar", padaNaamRashi:"Pada · naam akshar · Rashi", retrograde:"Retrograde", inRashi:"in Rashi", allPadas:"all four Padas", showPosition:"Show {name} position", selectPlanet:"Select {name}", dayLoop:"DAY LOOP", local:"LOCAL", chakraReset:"Chakra reset", dateLimit:"Reached the supported date limit", stepSecond:"Advance 1 second", stepMinute:"Advance 1 minute", stepHour:"Advance 1 hour", stepDay:"Advance 1 day", stepMonth:"Advance 1 month", stepYear:"Advance 1 year", solarRise:"RISE", solarSet:"SET", bhavaTitle:"12 Houses · Whole-sign", bhavaNote:"Transit houses from the selected date, time, and location using whole-sign houses. Interpretations describe traditional themes, not guaranteed outcomes.", lagna:"Ascendant", house:"House", houseLord:"House lord", occupies:"Occupants", vacant:"No planets", lordPosition:"Lord placement", themes:"Traditional themes", planetRole:"Natural significations", ownsHouses:"Rules houses", houseIntro:"House", inHouse:"in House", transitChart:"Transit chart", traditionalCaution:"Traditional astrological interpretation only; not a certain or scientifically established prediction."
+          liveSky:"LIVE GEOCENTRIC SKY · LAHIRI AYANAMSA", planetaryPositions:"Planetary positions", mapCaption:"Planet diameters are to scale · orbital lanes are schematic", astronomyEngine:"ASTRONOMY ENGINE", geocentric:"GEOCENTRIC", longitudeAngular:"LONGITUDE IS ANGULAR", schematicLanes:"RADIAL LANES SCHEMATIC", hoverPlanet:"HOVER A PLANET", panchang:"Panchang", tithi:"Tithi", paksha:"Paksha", lunarFortnight:"Lunar fortnight", nakshatra:"Nakshatra", yoga:"Yoga", halfTithi:"Half-tithi division", moonRashi:"Rashi · Moon", sunrise:"Sunrise", sunset:"Sunset", localHorizon:"Local horizon", computedAlmanac:"Computed almanac.", almanacNote:"Tithi, Yoga & Karana from geocentric sidereal longitudes. Regional festival dates and ritual timings may differ; verify locally.", livePositions:"Live positions", grahaSidereal:"9 GRAHAS · SIDEREAL", celestialFix:"CELESTIAL FIX", rashi:"RASHI", longitude:"LONGITUDE", pada:"PADA", skyAlmanac:"Sky almanac", footerMethod:"POSITIONS: ASTRONOMY ENGINE · SIDEREAL LONGITUDE: LAHIRI AYANAMSA", footerDisclaimer:"ASTRONOMICAL VISUALIZATION · NOT A SUBSTITUTE FOR A REGIONAL PANCHANG", brandSubtitle:"CELESTIAL OBSERVATORY", observingFrom:"OBSERVING FROM", localSky:"LOCAL SKY", skyControls:"Sky controls", observingLocation:"Observing location", timeZoneSelector:"Time zone selector", timeZone:"Time zone", date:"Date", localTime:"Local time", view:"VIEW", toggleTrails:"Toggle planetary trails", toggleLabels:"Toggle planet labels", resetView:"Reset view", canvasLabel:"Interactive three-dimensional geocentric sky", wheelLabel:"Rashi, Nakshatra, and Pada celestial rings", playTimeline:"Play timeline", moveTimeline:"Move through time around selected date", loopDay:"Loop one local day", playbackStep:"Playback step", localAlmanac:"LOCAL ALMANAC", localObservances:"LOCAL OBSERVANCES", selectedDate:"SELECTED DATE", liveEphemeris:"EPHEMERIS READY", approximateMode:"APPROX. MODE", engineOffline:"3D ENGINE OFFLINE", computedEvents:"Tithi-based observance indicator", lunar:"LUNAR", abhijit:"Abhijit Muhurta", abhijitSub:"Approx. midday window · confirm local convention", rahuKaal:"Rahu Kaal", rahuSub:"Approx. {day} segment · avoid auspicious starts", ekadashi:"Ekadashi observance", purnima:"Purnima", amavasya:"Amavasya", noObservance:"No major lunar observance", janmaAkshar:"Janma naam akshar", padaNaamRashi:"Pada · naam akshar · Rashi", retrograde:"Retrograde", inRashi:"in Rashi", allPadas:"all four Padas", showPosition:"Show {name} position", selectPlanet:"Select {name}", dayLoop:"DAY LOOP", local:"LOCAL", chakraReset:"Chakra reset", dateLimit:"Reached the supported date limit", stepSecond:"Advance 1 second", stepMinute:"Advance 1 minute", stepHour:"Advance 1 hour", stepDay:"Advance 1 day", stepMonth:"Advance 1 month", stepYear:"Advance 1 year", solarRise:"RISE", solarSet:"SET", bhavaTitle:"12 Houses · Whole-sign", bhavaNote:"Transit houses from the selected date, time, and location using whole-sign houses. Interpretations describe traditional themes, not guaranteed outcomes.", lagna:"Ascendant", house:"House", houseLord:"House lord", occupies:"Occupants", vacant:"No planets", lordPosition:"Lord placement", themes:"Traditional themes", planetRole:"Natural significations", ownsHouses:"Rules houses", houseIntro:"House", inHouse:"in House", transitChart:"Transit chart", traditionalCaution:"Traditional astrological interpretation only; not a certain or scientifically established prediction."
         },
         hi: {
-          liveSky:"भू-केंद्रित आकाश · लाहिड़ी अयनांश", planetaryPositions:"ग्रहों की स्थिति", mapCaption:"ग्रहों के व्यास अनुपात में · कक्षीय पथ सांकेतिक", astronomyEngine:"खगोलीय गणना इंजन", geocentric:"भू-केंद्रित", longitudeAngular:"देशांतर कोणीय है", schematicLanes:"कक्षीय पथ सांकेतिक हैं", hoverPlanet:"ग्रह पर कर्सर ले जाएँ", timeline:"खगोलीय समयरेखा", panchang:"पंचांग", tithi:"तिथि", paksha:"पक्ष", lunarFortnight:"चंद्र पक्ष", nakshatra:"नक्षत्र", yoga:"योग", halfTithi:"अर्ध-तिथि विभाजन", moonRashi:"राशि · चंद्र", sunrise:"सूर्योदय", sunset:"सूर्यास्त", localHorizon:"स्थानीय क्षितिज", computedAlmanac:"गणना-आधारित पंचांग।", almanacNote:"तिथि, योग और करण भू-केंद्रित निरयन देशांतर से निकाले गए हैं। क्षेत्रीय पर्व और मुहूर्त अलग हो सकते हैं; स्थानीय पंचांग से पुष्टि करें।", livePositions:"ग्रहों की वर्तमान स्थिति", grahaSidereal:"नवग्रह · निरयन", celestialFix:"खगोलीय स्थिति", rashi:"राशि", longitude:"देशांतर", pada:"पाद", skyAlmanac:"आकाश पंचांग", footerMethod:"स्थिति: खगोलीय गणना इंजन · निरयन देशांतर: लाहिड़ी अयनांश", footerDisclaimer:"खगोलीय दृश्यांकन · क्षेत्रीय पंचांग का विकल्प नहीं", brandSubtitle:"खगोलीय वेधशाला", observingFrom:"अवलोकन स्थान", localSky:"स्थानीय आकाश", skyControls:"आकाश नियंत्रण", observingLocation:"अवलोकन स्थान चुनें", timeZoneSelector:"समय क्षेत्र चुनें", timeZone:"समय क्षेत्र", date:"तारीख", localTime:"स्थानीय समय", view:"दृश्य", toggleTrails:"ग्रहों की कक्षीय लकीरें दिखाएँ/छिपाएँ", toggleLabels:"ग्रहों के नाम दिखाएँ/छिपाएँ", resetView:"दृश्य रीसेट करें", canvasLabel:"इंटरैक्टिव त्रि-आयामी भू-केंद्रित आकाश", wheelLabel:"राशि, नक्षत्र और पाद के खगोलीय चक्र", playTimeline:"समयरेखा चलाएँ", moveTimeline:"चयनित तारीख के आसपास समय बदलें", loopDay:"स्थानीय दिन का चक्र", playbackStep:"समय बढ़ाने की इकाई", localAlmanac:"स्थानीय पंचांग", localObservances:"स्थानीय पर्व एवं मुहूर्त", selectedDate:"चयनित तारीख", liveEphemeris:"खगोलीय गणना तैयार", approximateMode:"अनुमानित मोड", engineOffline:"3D इंजन उपलब्ध नहीं", computedEvents:"तिथि आधारित पर्व संकेत", lunar:"चंद्र", abhijit:"अभिजित मुहूर्त", abhijitSub:"अनुमानित मध्याह्न समय · स्थानीय परंपरा से पुष्टि करें", rahuKaal:"राहु काल", rahuSub:"अनुमानित {day} वार का समय · शुभ कार्य आरंभ न करें", ekadashi:"एकादशी व्रत", purnima:"पूर्णिमा", amavasya:"अमावस्या", noObservance:"कोई प्रमुख चंद्र पर्व नहीं", janmaAkshar:"जन्म नामाक्षर", padaNaamRashi:"पाद · नामाक्षर · राशि", retrograde:"वक्री", inRashi:"राशि में", allPadas:"चारों पाद", showPosition:"{name} की स्थिति दिखाएँ", selectPlanet:"{name} चुनें", dayLoop:"दैनिक चक्र", local:"स्थानीय", chakraReset:"चक्र रीसेट हुआ", dateLimit:"समर्थित तारीख की सीमा तक पहुँच गए", stepSecond:"1 सेकंड आगे बढ़ाएँ", stepMinute:"1 मिनट आगे बढ़ाएँ", stepHour:"1 घंटा आगे बढ़ाएँ", stepDay:"1 दिन आगे बढ़ाएँ", stepMonth:"1 महीना आगे बढ़ाएँ", stepYear:"1 वर्ष आगे बढ़ाएँ", solarRise:"उदय", solarSet:"अस्त", bhavaTitle:"12 भाव · पूर्ण राशि पद्धति", bhavaNote:"चुनी तारीख, समय और स्थान के आधार पर गोचर भाव; पूर्ण राशि पद्धति। अर्थ पारंपरिक विषय बताते हैं, निश्चित फल नहीं।", lagna:"लग्न", house:"भाव", houseLord:"भावेश", occupies:"स्थित ग्रह", vacant:"कोई ग्रह नहीं", lordPosition:"भावेश की स्थिति", themes:"पारंपरिक विषय", planetRole:"ग्रह के सामान्य कारक", ownsHouses:"स्वामित्व वाले भाव", houseIntro:"भाव", inHouse:"भाव में", transitChart:"गोचर कुंडली", traditionalCaution:"यह पारंपरिक ज्योतिषीय व्याख्या है; इसे निश्चित या वैज्ञानिक रूप से प्रमाणित भविष्यवाणी न मानें।"
+          liveSky:"भू-केंद्रित आकाश · लाहिड़ी अयनांश", planetaryPositions:"ग्रहों की स्थिति", mapCaption:"ग्रहों के व्यास अनुपात में · कक्षीय पथ सांकेतिक", astronomyEngine:"खगोलीय गणना इंजन", geocentric:"भू-केंद्रित", longitudeAngular:"देशांतर कोणीय है", schematicLanes:"कक्षीय पथ सांकेतिक हैं", hoverPlanet:"ग्रह पर कर्सर ले जाएँ", panchang:"पंचांग", tithi:"तिथि", paksha:"पक्ष", lunarFortnight:"चंद्र पक्ष", nakshatra:"नक्षत्र", yoga:"योग", halfTithi:"अर्ध-तिथि विभाजन", moonRashi:"राशि · चंद्र", sunrise:"सूर्योदय", sunset:"सूर्यास्त", localHorizon:"स्थानीय क्षितिज", computedAlmanac:"गणना-आधारित पंचांग।", almanacNote:"तिथि, योग और करण भू-केंद्रित निरयन देशांतर से निकाले गए हैं। क्षेत्रीय पर्व और मुहूर्त अलग हो सकते हैं; स्थानीय पंचांग से पुष्टि करें।", livePositions:"ग्रहों की वर्तमान स्थिति", grahaSidereal:"नवग्रह · निरयन", celestialFix:"खगोलीय स्थिति", rashi:"राशि", longitude:"देशांतर", pada:"पाद", skyAlmanac:"आकाश पंचांग", footerMethod:"स्थिति: खगोलीय गणना इंजन · निरयन देशांतर: लाहिड़ी अयनांश", footerDisclaimer:"खगोलीय दृश्यांकन · क्षेत्रीय पंचांग का विकल्प नहीं", brandSubtitle:"खगोलीय वेधशाला", observingFrom:"अवलोकन स्थान", localSky:"स्थानीय आकाश", skyControls:"आकाश नियंत्रण", observingLocation:"अवलोकन स्थान चुनें", timeZoneSelector:"समय क्षेत्र चुनें", date:"तारीख", localTime:"स्थानीय समय", view:"दृश्य", toggleTrails:"ग्रहों की कक्षीय लकीरें दिखाएँ/छिपाएँ", toggleLabels:"ग्रहों के नाम दिखाएँ/छिपाएँ", resetView:"दृश्य रीसेट करें", canvasLabel:"इंटरैक्टिव त्रि-आयामी भू-केंद्रित आकाश", wheelLabel:"राशि, नक्षत्र और पाद के खगोलीय चक्र", playTimeline:"समयरेखा चलाएँ", moveTimeline:"चयनित तारीख के आसपास समय बदलें", loopDay:"स्थानीय दिन का चक्र", playbackStep:"समय बढ़ाने की इकाई", localAlmanac:"स्थानीय पंचांग", localObservances:"स्थानीय पर्व एवं मुहूर्त", selectedDate:"चयनित तारीख", liveEphemeris:"खगोलीय गणना तैयार", approximateMode:"अनुमानित मोड", engineOffline:"3D इंजन उपलब्ध नहीं", computedEvents:"तिथि आधारित पर्व संकेत", lunar:"चंद्र", abhijit:"अभिजित मुहूर्त", abhijitSub:"अनुमानित मध्याह्न समय · स्थानीय परंपरा से पुष्टि करें", rahuKaal:"राहु काल", rahuSub:"अनुमानित {day} वार का समय · शुभ कार्य आरंभ न करें", ekadashi:"एकादशी व्रत", purnima:"पूर्णिमा", amavasya:"अमावस्या", noObservance:"कोई प्रमुख चंद्र पर्व नहीं", janmaAkshar:"जन्म नामाक्षर", padaNaamRashi:"पाद · नामाक्षर · राशि", retrograde:"वक्री", inRashi:"राशि में", allPadas:"चारों पाद", showPosition:"{name} की स्थिति दिखाएँ", selectPlanet:"{name} चुनें", dayLoop:"दैनिक चक्र", local:"स्थानीय", chakraReset:"चक्र रीसेट हुआ", dateLimit:"समर्थित तारीख की सीमा तक पहुँच गए", stepSecond:"1 सेकंड आगे बढ़ाएँ", stepMinute:"1 मिनट आगे बढ़ाएँ", stepHour:"1 घंटा आगे बढ़ाएँ", stepDay:"1 दिन आगे बढ़ाएँ", stepMonth:"1 महीना आगे बढ़ाएँ", stepYear:"1 वर्ष आगे बढ़ाएँ", solarRise:"उदय", solarSet:"अस्त", bhavaTitle:"12 भाव · पूर्ण राशि पद्धति", bhavaNote:"चुनी तारीख, समय और स्थान के आधार पर गोचर भाव; पूर्ण राशि पद्धति। अर्थ पारंपरिक विषय बताते हैं, निश्चित फल नहीं।", lagna:"लग्न", house:"भाव", houseLord:"भावेश", occupies:"स्थित ग्रह", vacant:"कोई ग्रह नहीं", lordPosition:"भावेश की स्थिति", themes:"पारंपरिक विषय", planetRole:"ग्रह के सामान्य कारक", ownsHouses:"स्वामित्व वाले भाव", houseIntro:"भाव", inHouse:"भाव में", transitChart:"गोचर कुंडली", traditionalCaution:"यह पारंपरिक ज्योतिषीय व्याख्या है; इसे निश्चित या वैज्ञानिक रूप से प्रमाणित भविष्यवाणी न मानें।"
         }
       };
       let language = "hi";
@@ -1049,9 +1068,9 @@
         dom("headerLocation").textContent=observer.name;
         dom("liveState").textContent=window.Astronomy?t("liveEphemeris"):t("approximateMode");
         renderPlaceSearchResults();
-        dom("timelineStartLabel").textContent=dayLoop?"00:00":(language==="hi"?"−1 वर्ष":"−1 YEAR");
-        dom("timelineEndLabel").textContent=dayLoop?"24:00":(language==="hi"?"+1 वर्ष":"+1 YEAR");
         dom("planetTooltip").classList.remove("visible");
+        dom("planetTooltip").classList.remove("pinned");
+        pinnedTooltip=false;
         hoveredPlanetId=null;
         hoveredHouseIndex=null;
         if(currentPositions.length)update();
@@ -1059,11 +1078,9 @@
       const clamp360 = n => ((n % 360) + 360) % 360;
       const pad2 = n => String(n).padStart(2, "0");
       const bodyColor = new Map(bodies.map(b => [b.id, "#" + b.color.toString(16).padStart(6,"0")]));
-      let selectedId = "Moon";
+      let selectedId = null;
       let stepUnit = "day";
       let playback = null;
-      let dayLoop = false;
-      let loopDayStart = null;
       let orbitVisible = true;
       let labelsVisible = true;
       let currentPositions = [];
@@ -1073,12 +1090,12 @@
       let currentDaylight = null;
       let hoveredPlanetId = null;
       let hoveredHouseIndex = null;
+      let pinnedTooltip = false;
       let observer = {lat:28.6139, lon:77.2090, zone:"Asia/Kolkata", name:"New Delhi, India"};
       let placeSearchResults=[];
       let placeSearchController=null;
       let placeSearchTimer=null;
-      let baseDate = new Date();
-      const dateInput = dom("dateInput"), timeInput = dom("timeInput"), range = dom("timelineRange");
+      const dateInput = dom("dateInput"), timeInput = dom("timeInput");
       const timezoneInput = dom("timezone");
 
       function renderPlaceSearchResults(message=null) {
@@ -1152,8 +1169,6 @@
           return;
         }
         observer={lat:place.lat,lon:place.lon,zone:place.zone,name:place.name};
-        if(dayLoop)loopDayStart=startOfLocalDay(instant);
-        else {baseDate=new Date(instant);range.value="0";}
         dom("headerLocation").textContent=observer.name;
         dom("applyControls").disabled=true;
         update();
@@ -1617,7 +1632,7 @@
         }
         bodies.forEach(body=>{
           const radius=planetOrbitRadius(body.id);
-          markup+=`<circle cx="250" cy="250" r="${radius}" class="planet-orbit${body.id===selectedId?" selected":""}"/>`;
+          markup+=`<circle cx="250" cy="250" r="${radius}" class="planet-orbit${body.id===selectedId||body.id===hoveredPlanetId?" selected":""}"/>`;
         });
         if(daylight?.sunrise&&daylight?.sunset) {
           const sunriseSeconds=secondsOfLocalDay(daylight.sunrise);
@@ -1835,6 +1850,48 @@
       function tooltipLayout(chart,sections) {
         return `<div class="tooltip-layout">${chart}<div class="tooltip-content">${sectionsMarkup(sections)}</div></div>`;
       }
+      function chartLineDescriptionSection(planet=null) {
+        const svg=dom("zodiacWheel");
+        const lineMeanings={
+          aspect:localized("Planetary aspect — this planet casts an influence toward the connected house.","ग्रह दृष्टि — यह ग्रह जुड़े हुए भाव पर दृष्टि डालता है।"),
+          lord:localized("House lordship — this planet rules the connected house.","भाव स्वामित्व — यह ग्रह जुड़े हुए भाव का स्वामी है।"),
+          "rashi-lord":localized("Sign ruler — this planet rules the selected planet's zodiac sign.","राशि स्वामी — यह ग्रह चुने हुए ग्रह की राशि का स्वामी है।"),
+          "nakshatra-lord":localized("Nakshatra ruler — this planet rules the selected planet's Nakshatra.","नक्षत्र स्वामी — यह ग्रह चुने हुए ग्रह के नक्षत्र का स्वामी है।"),
+          conjunction:localized("Conjunction — both planets occupy the same house.","युति — दोनों ग्रह एक ही भाव में स्थित हैं।"),
+          occupant:localized("House placement — this planet is placed in the connected house.","भाव स्थिति — यह ग्रह जुड़े हुए भाव में स्थित है।")
+        };
+        const items=[];
+        if(planet) {
+          const orbit=svg.querySelector(".planet-orbit.selected");
+          const orbitColor=orbit?getComputedStyle(orbit).stroke:bodyColor.get(planet.id);
+          items.push({
+            color:orbitColor,
+            meaning:localized("Selected planet's schematic orbit","चुने हुए ग्रह की सांकेतिक कक्षा"),
+            label:`${displayPlanet(planet)} · ${localized("longitude","देशांतर")} ${formatLongitude(planet.longitude)}`
+          });
+        }
+        svg.querySelectorAll(".relation-label").forEach(label=>{
+          const line=label.previousElementSibling;
+          const text=label.querySelector(".relation-label-text")?.textContent.trim();
+          if(!line?.classList.contains("relation-line")||!text)return;
+          const kind=Array.from(line.classList).find(name=>name!=="relation-line");
+          items.push({
+            color:getComputedStyle(line).stroke,
+            meaning:lineMeanings[kind]||localized("Planetary relationship shown by this connector.","यह रेखा ग्रहों के बीच का संबंध दिखाती है।"),
+            label:text
+          });
+        });
+        if(!items.length)return "";
+        const groupedItems=new Map();
+        items.forEach(item=>{
+          const key=`${item.color.toLowerCase()}|${item.meaning}`;
+          const existing=groupedItems.get(key);
+          if(existing) {
+            if(!existing.labels.includes(item.label))existing.labels.push(item.label);
+          } else groupedItems.set(key,{...item,labels:[item.label]});
+        });
+        return `<div class="tooltip-section chart-line-descriptions"><div class="tooltip-section-title">${localized("Dashed line legend","डैश्ड रेखाओं का अर्थ")}</div><div class="tooltip-copy chart-line-description-list">${Array.from(groupedItems.values()).map(item=>`<div class="chart-line-description-item"><span class="chart-line-swatch" style="--line-color:${item.color}"></span><span><strong>${item.meaning}</strong><br>${item.labels.join(" · ")}</span></div>`).join("")}</div></div>`;
+      }
       function calculationLogicMarkup({planet=null,house=null}) {
         const ascendantSign=currentHouses.ascendantSign;
         const ascendantLabel=`${rashiName(ascendantSign)} (${ascendantSign+1})`;
@@ -1987,6 +2044,7 @@
           <div class="tooltip-sign">${rashiSymbols[planet.details.signIndex]} ${rashiName(planet.details.signIndex)} · ${formatLongitude(planet.longitude)} · ${formatDegree(planet.details.signDeg)}</div>
           <div class="tooltip-detail">${nakName(planet.details.nakIndex)} · ${t("pada")} ${planet.details.pada} · ${t("janmaAkshar")}: ${padaName(planet.details.nakIndex,planet.details.pada-1)}</div>
           ${motionStationMarkup(planet)}
+          ${chartLineDescriptionSection(planet)}
           ${tooltipLayout(kundliChartMarkup({focusPlanet:planet}),sections)}${calculationLogicMarkup({planet})}<div class="tooltip-caution">${t("traditionalLabel")} · ${localized("Body associations are symbolic, not medical guidance.","शरीर-संबंध प्रतीकात्मक हैं, चिकित्सकीय सलाह नहीं।")}</div>`;
       }
       function houseTooltipMarkup(house) {
@@ -2003,7 +2061,7 @@
           `${houseLabel(house.number)} (${houseName(house.number)}: ${localizePair(house.theme)}) की अभिव्यक्ति ${rashiName(house.signIndex)} से रंग लेती है। भावेश ${displayPlanet(lord)} ${planetPlace(lord)} में (${planetCondition(lord)}); इसके कारकत्व ${localizePair(planetThemes[lord.id]).split(",").slice(0,3).join(", ")} हैं और यह ${lordOwned||t("noOwnedHouses")} का स्वामी भी है। राशि स्वामी ${displayPlanet(lordSignLord)} · नक्षत्र स्वामी ${displayPlanet(lordNakshatraLord)} ${planetPlace(lordNakshatraLord)} में। ${occupantReading?`स्थित ग्रह: ${occupantReading}।`:"भाव खाली है; भावेश और आने वाली दृष्टि से संकेत पढ़ें।"} ${aspectReading?`आने वाले प्रभाव: ${aspectReading}।`:"इस सरल मॉडल में कोई आने वाली दृष्टि नहीं।"}`
         );
         return `<div class="tooltip-title">${houseLabel(house.number)} · ${rashiSymbols[house.signIndex]} ${rashiName(house.signIndex)}${house.number===1?` · ${t("lagna")}`:""}${house.occupants.length?"":` · ${t("houseVacant")}`}</div>
-          ${tooltipLayout(kundliChartMarkup({focusHouse:house}),[
+          ${chartLineDescriptionSection()}${tooltipLayout(kundliChartMarkup({focusHouse:house}),[
             [localized("Bhava name · life areas","भाव नाम · जीवन-विषय"),`${houseName(house.number)} · ${localizePair(house.theme)} · ${rashiName(house.signIndex)}`],
             [localized("House lord · its significations","भावेश · उसके कारकत्व"),`${displayPlanet(lord)} ${planetPlace(lord)} · ${formatDegree(lord.details.signDeg)} · ${localizePair(planetThemes[lord.id])} · ${localized("Owns","स्वामी")}: ${lordOwned||t("noOwnedHouses")} · ${localized("Dispositor","राशि स्वामी")}: ${displayPlanet(lordSignLord)} · ${localized("Nakshatra lord","नक्षत्र स्वामी")}: ${displayPlanet(lordNakshatraLord)} ${planetPlace(lordNakshatraLord)}`],
             [localized("Occupying planets · their themes","स्थित ग्रह · उनके कारकत्व"),occupantReading||occupants],
@@ -2073,6 +2131,7 @@
         dom("eventsList").innerHTML=events.map(e=>`<div class="event"><div class="event-time">${e.time}</div><div><div class="event-name">${e.name}</div><div class="event-sub">${e.sub}</div></div></div>`).join("");
       }
       function showRingTooltip(target,event) {
+        if(pinnedTooltip)return;
         if(hoveredPlanetId!==null||hoveredHouseIndex!==null) {
           hoveredPlanetId=null;
           hoveredHouseIndex=null;
@@ -2100,7 +2159,9 @@
         const left=Math.max(8,Math.min(pointerX-bounds.left+12,bounds.width-220));
         const top=Math.max(8,Math.min(pointerY-bounds.top+12,bounds.height-116));
         tooltip.style.left=`${left}px`;tooltip.style.top=`${top}px`;
+        ensureTooltipDismissButton();
         tooltip.classList.add("visible");
+        if(pinnedTooltip)tooltip.classList.add("pinned");
       }
       function updateSkyLighting(date, daylight) {
         const universe=dom("universeStage");
@@ -2114,23 +2175,9 @@
           universe.classList.add("sky-twilight");
         } else universe.classList.add("sky-night");
       }
-      function syncTimelineRange(date) {
-        if(dayLoop) {
-          range.value=String(secondsOfLocalDay(date));
-          return;
-        }
-        let offsetSeconds=Math.round((date.getTime()-baseDate.getTime())/1000);
-        const rangeLimit=Number(range.max);
-        if(offsetSeconds>rangeLimit||offsetSeconds<Number(range.min)) {
-          baseDate=new Date(date);
-          offsetSeconds=0;
-        }
-        range.value=String(offsetSeconds);
-      }
       function update() {
         const date=currentInputDate();
         if(Number.isNaN(date.getTime()))return;
-        syncTimelineRange(date);
         currentPositions=calculatePositions(date);
         currentHouses=calculateHouses(date,currentPositions);
         updateManglikAssessment(date,currentPositions,currentHouses);
@@ -2149,23 +2196,9 @@
         renderList(currentPositions);
         showAlmanac(date,currentPositions,panchang,currentDaylight);
         const local=localDate(date);
-        dom("timelineDate").textContent=formattedDate(local).toUpperCase();
         dom("eventsDate").textContent=`${formattedDate(local).toUpperCase()} · ${t("local").toUpperCase()}`;
         dom("headerClock").textContent=new Intl.DateTimeFormat(language==="hi"?"hi-IN":"en-US",{timeZone:observer.zone,hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23",timeZoneName:"short"}).format(date);
         dom("stageCaption").textContent=language==="hi"?`${observer.name} · ${formattedDate(local)} · ${pad2(local.getUTCHours())}:${pad2(local.getUTCMinutes())} स्थानीय समय · ${t("lagna")}: ${rashiName(currentHouses.ascendantSign)} · कक्षीय पथ सांकेतिक`:`${observer.name} · ${formattedDate(local)} · ${pad2(local.getUTCHours())}:${pad2(local.getUTCMinutes())} local · ${t("lagna")}: ${rashiName(currentHouses.ascendantSign)} · radial lanes schematic`;
-        dom("rangeOffset").textContent=dayLoop?`${t("dayLoop").toUpperCase()} · ${localTime(date)}`:formatTimelineOffset((date.getTime()-baseDate.getTime())/1000);
-      }
-      function formatTimelineOffset(seconds) {
-        const total=Math.round(seconds);
-        if(total===0)return t("selectedDate").toUpperCase();
-        const parts=[];let remaining=Math.abs(total);
-        const units=language==="hi"?[[86400,"दि"],[3600,"घं"],[60,"मि"],[1,"से"]]:[[86400,"d"],[3600,"h"],[60,"m"],[1,"s"]];
-        for(const [size,label] of units) {
-          const value=Math.floor(remaining/size);
-          if(value){parts.push(`${value}${label}`);remaining-=value*size;}
-          if(parts.length===2)break;
-        }
-        return `${total>0?"+":"−"}${parts.join(" ")}`;
       }
       function updateManglikAssessment(date,positions,houses) {
         const mars=positions.find(planet=>planet.id==="Mars");
@@ -2476,10 +2509,14 @@
         canvas.addEventListener("pointerdown",e=>{dragging=true;downX=lastX=e.clientX;downY=lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
         canvas.addEventListener("pointermove",e=>{
           if(dragging){rotation+=(e.clientX-lastX)*.22;lastX=e.clientX;lastY=e.clientY;applyWheelTransform();updateScene();}
-          else showPlanetTooltip(planetAt(e),e);
+          else {
+            const planet=planetAt(e);
+            if(planet)showPlanetTooltip(planet,e);
+          }
         });
         canvas.addEventListener("pointerleave",event=>{
-          if(!dragging&&event.relatedTarget!==planetTooltip&&!planetTooltip.contains(event.relatedTarget))showPlanetTooltip(null,event);
+          const wheel=dom("zodiacWheel");
+          if(!pinnedTooltip&&!dragging&&event.relatedTarget!==planetTooltip&&!planetTooltip.contains(event.relatedTarget)&&event.relatedTarget!==wheel&&!wheel.contains(event.relatedTarget))showPlanetTooltip(null,event);
         });
         canvas.addEventListener("pointerup",e=>{if(dragging&&Math.hypot(e.clientX-downX,e.clientY-downY)<6)selectPlanetAt(e);dragging=false;});
         canvas.addEventListener("pointercancel",()=>dragging=false);
@@ -2581,7 +2618,9 @@
       }
       function showPlanetTooltip(planet,event) {
         const tooltip=dom("planetTooltip");
+        if(planet&&pinnedTooltip)return;
         if(!planet){
+          if(pinnedTooltip)return;
           tooltip.classList.remove("visible");canvas.style.cursor=dragging?"grabbing":"grab";
           if(hoveredPlanetId!==null||hoveredHouseIndex!==null){
             hoveredPlanetId=null;hoveredHouseIndex=null;
@@ -2599,6 +2638,7 @@
         canvas.style.cursor="pointer";
       }
       function showHouseTooltip(house,event) {
+        if(pinnedTooltip)return;
         const tooltip=dom("planetTooltip");
         if(hoveredHouseIndex!==house.number-1||hoveredPlanetId!==null) {
           hoveredHouseIndex=house.number-1;
@@ -2608,7 +2648,42 @@
         tooltip.innerHTML=houseTooltipMarkup(house);
         positionTooltip(tooltip,event);
       }
+      function ensureTooltipDismissButton() {
+        let button=planetTooltip.querySelector(".tooltip-dismiss");
+        if(!button) {
+          button=document.createElement("button");
+          button.type="button";
+          button.className="tooltip-dismiss";
+          button.textContent="×";
+          button.addEventListener("click",dismissTooltip);
+          planetTooltip.prepend(button);
+        }
+        button.setAttribute("aria-label",localized("Close details","विवरण बंद करें"));
+        return button;
+      }
+      function pinTooltip() {
+        pinnedTooltip=true;
+        ensureTooltipDismissButton();
+        planetTooltip.classList.add("pinned","visible");
+      }
+      function beginTooltipSelection() {
+        pinnedTooltip=false;
+        planetTooltip.classList.remove("pinned");
+        selectedId=null;
+        hoveredPlanetId=null;
+        hoveredHouseIndex=null;
+        if(currentPositions.length)drawCurrentWheel();
+      }
+      function dismissTooltip() {
+        pinnedTooltip=false;
+        planetTooltip.classList.remove("pinned","visible");
+        selectedId=null;
+        hoveredPlanetId=null;
+        hoveredHouseIndex=null;
+        if(currentPositions.length)drawCurrentWheel();
+      }
       function positionTooltip(tooltip,event) {
+        ensureTooltipDismissButton();
         if(tooltip.parentElement===tooltipDock) {
           ["width","max-height","left","top"].forEach(property=>tooltip.style.removeProperty(property));
           tooltip.classList.add("visible");
@@ -2625,6 +2700,7 @@
         const left=pointerX>bounds.width/2?8:Math.max(8,bounds.width-width-8);
         const top=pointerY>bounds.height/2?Math.max(8,bounds.height-height-8):8;
         tooltip.style.left=`${left}px`;tooltip.style.top=`${top}px`;canvas.style.cursor=dragging?"grabbing":"pointer";
+        if(pinnedTooltip)tooltip.classList.add("pinned");
       }
       function animate() {
         requestAnimationFrame(animate);
@@ -2649,20 +2725,17 @@
       }
       function selectPlanetAt(event) {
         const planet=planetAt(event);
+        if(!planet) {
+          dismissTooltip();
+          return;
+        }
+        beginTooltipSelection();
         selectPlanet(planet);
+        showPlanetTooltip(planet,event);
+        pinTooltip();
       }
 
       function toast(message){const el=dom("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200);}
-      function setDateFromRange() {
-        if(dayLoop) {
-          const seconds=Math.min(86399,Number(range.value));
-          writeInputs(new Date(loopDayStart.getTime()+seconds*1000));
-          update();
-          return;
-        }
-        const chosen=new Date(baseDate.getTime()+Number(range.value)*1000);
-        writeInputs(chosen);update();
-      }
       function setStep(button) {
         document.querySelectorAll(".step-btn").forEach(b=>b.classList.toggle("selected",b===button));
         stepUnit=button.dataset.unit;
@@ -2681,12 +2754,6 @@
         return fromLocalWallTime(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+days,Number(p.hour),Number(p.minute),Number(p.second)));
       }
       function advancePlayback() {
-        if(dayLoop) {
-          const seconds=(Number(range.value)+900)%86400;
-          range.value=String(seconds);
-          setDateFromRange();
-          return;
-        }
         const current=currentInputDate();
         const fixedSteps={second:1000,minute:60000,hour:3600000};
         let next;
@@ -2702,40 +2769,12 @@
         }
         writeInputs(next);update();
       }
-      function setDayLoop(enabled) {
-        if(playback){clearInterval(playback);playback=null;dom("playTimeline").textContent="▶";}
-        if(enabled) {
-          dayLoop=true;
-          loopDayStart=startOfLocalDay(currentInputDate());
-          range.min="0";range.max="86399";range.step="1";
-          writeInputs(loopDayStart);
-          dom("dayLoopToggle").classList.add("active");
-          dom("dayLoopToggle").setAttribute("aria-pressed","true");
-          dom("dayLoopToggle").textContent="24H ✓";
-          dom("timelineStartLabel").textContent="00:00";
-          dom("timelineEndLabel").textContent="24:00";
-        } else {
-          const current=currentInputDate();
-          dayLoop=false;
-          range.min="-31622400";range.max="31622400";range.step="1";
-          dom("dayLoopToggle").classList.remove("active");
-          dom("dayLoopToggle").setAttribute("aria-pressed","false");
-          dom("dayLoopToggle").textContent="24H";
-          dom("timelineStartLabel").textContent=language==="hi"?"−1 वर्ष":"−1 YEAR";
-          dom("timelineEndLabel").textContent=language==="hi"?"+1 वर्ष":"+1 YEAR";
-          baseDate=new Date(current);
-          range.value="0";
-        }
-        update();
-      }
       function initialize() {
         const now=new Date();
         const locationParts=dom("location").value.split(",");
         timezoneInput.value=locationParts[2];
         observer={lat:Number(locationParts[0]),lon:Number(locationParts[1]),zone:timezoneInput.value,name:dom("location").selectedOptions[0].textContent};
-        baseDate=new Date(now);
         writeInputs(now);
-        range.value="0";
         dom("headerLocation").textContent=observer.name;
         dom("liveState").textContent=window.Astronomy?t("liveEphemeris"):t("approximateMode");
         initScene();update();
@@ -2778,15 +2817,18 @@
         selectSearchedPlace(placeSearchResults[Number(button.dataset.placeIndex)]);
       });
       timezoneInput.addEventListener("change",markControlsDirty);
-      range.addEventListener("input",setDateFromRange);
       const zodiacWheel=dom("zodiacWheel");
       const planetTooltip=dom("planetTooltip");
       const tooltipDock=dom("tooltipDock");
+      let wheelClickTarget=null;
+      let wheelDragged=false;
       function syncTooltipPlacement() {
         const destination=window.matchMedia("(max-width: 700px)").matches?tooltipDock:dom("universeStage");
         if(planetTooltip.parentElement!==destination) {
           destination.appendChild(planetTooltip);
+          pinnedTooltip=false;
           planetTooltip.classList.remove("visible");
+          planetTooltip.classList.remove("pinned");
           hoveredPlanetId=null;hoveredHouseIndex=null;
           if(currentPositions.length)drawCurrentWheel();
         }
@@ -2794,14 +2836,24 @@
       syncTooltipPlacement();
       window.addEventListener("resize",syncTooltipPlacement);
       zodiacWheel.addEventListener("pointerdown",event=>{
-        if(!event.target.closest("[data-pada-index], [data-nak-index]"))return;
+        wheelClickTarget=null;
+        wheelDragged=false;
+        const target=event.target.closest("[data-planet-hover], [data-house-index], [data-pada-index], [data-nak-index]");
+        if(!target)return;
+        if(target.dataset.planetHover!==undefined)wheelClickTarget={type:"planet",index:target.dataset.planetHover};
+        else if(target.dataset.houseIndex!==undefined)wheelClickTarget={type:"house",index:target.dataset.houseIndex};
+        else if(target.dataset.padaIndex!==undefined)wheelClickTarget={type:"pada",index:target.dataset.padaIndex};
+        else wheelClickTarget={type:"nak",index:target.dataset.nakIndex};
+        if(target.dataset.padaIndex===undefined&&target.dataset.nakIndex===undefined)return;
         dragging=true;downX=lastX=event.clientX;downY=lastY=event.clientY;
         zodiacWheel.setPointerCapture(event.pointerId);
       });
       zodiacWheel.addEventListener("pointermove",event=>{
         if(dragging) {
+          if(Math.hypot(event.clientX-downX,event.clientY-downY)>6)wheelDragged=true;
+          if(!wheelDragged)return;
           rotation+=(event.clientX-lastX)*.22;lastX=event.clientX;lastY=event.clientY;
-          applyWheelTransform();updateScene();dom("planetTooltip").classList.remove("visible");
+          applyWheelTransform();updateScene();dismissTooltip();
           return;
         }
         const planetTarget=event.target.closest("[data-planet-hover]");
@@ -2820,11 +2872,56 @@
         if(target) {
           if(hoveredPlanetId!==null){hoveredPlanetId=null;drawCurrentWheel();}
           showRingTooltip(target,event);
-        } else showPlanetTooltip(null,event);
+        }
       });
       zodiacWheel.addEventListener("click",event=>{
-        const target=event.target.closest("[data-planet-hover]");
-        if(target)selectPlanet(currentPositions.find(item=>item.id===target.dataset.planetHover));
+        if(wheelDragged) {
+          wheelClickTarget=null;
+          wheelDragged=false;
+          return;
+        }
+        const capturedSelectors={
+          planet:`[data-planet-hover="${wheelClickTarget?.index}"]`,
+          house:`[data-house-index="${wheelClickTarget?.index}"]`,
+          pada:`[data-pada-index="${wheelClickTarget?.index}"]`,
+          nak:`[data-nak-index="${wheelClickTarget?.index}"]`
+        };
+        const capturedTarget=wheelClickTarget?zodiacWheel.querySelector(capturedSelectors[wheelClickTarget.type]):null;
+        wheelClickTarget=null;
+        const clickTarget=event.target.closest("[data-planet-hover], [data-house-index], [data-pada-index], [data-nak-index]")||capturedTarget;
+        const target=clickTarget?.closest("[data-planet-hover]");
+        if(target) {
+          const planet=currentPositions.find(item=>item.id===target.dataset.planetHover);
+          if(planet) {
+            beginTooltipSelection();
+            selectPlanet(planet);
+            showPlanetTooltip(planet,event);
+            pinTooltip();
+          }
+          return;
+        }
+        const houseTarget=clickTarget?.closest("[data-house-index]");
+        if(houseTarget) {
+          const house=currentHouses?.houses[Number(houseTarget.dataset.houseIndex)];
+          if(house) {
+            beginTooltipSelection();
+            showHouseTooltip(house,event);
+            pinTooltip();
+          }
+          return;
+        }
+        const ringTarget=clickTarget?.closest("[data-pada-index], [data-nak-index]");
+        if(ringTarget) {
+          beginTooltipSelection();
+          showRingTooltip(ringTarget,event);
+          pinTooltip();
+          return;
+        }
+        dismissTooltip();
+      });
+      document.addEventListener("click",event=>{
+        const path=event.composedPath();
+        if(!path.includes(dom("universeStage"))&&!path.includes(planetTooltip))dismissTooltip();
       });
       zodiacWheel.addEventListener("focusin",event=>{
         const planetTarget=event.target.closest("[data-planet-hover]");
@@ -2843,19 +2940,21 @@
         if(target)showRingTooltip(target,event);
       });
       zodiacWheel.addEventListener("pointerup",()=>{dragging=false;});
-      zodiacWheel.addEventListener("pointercancel",()=>{dragging=false;});
+      zodiacWheel.addEventListener("pointercancel",()=>{dragging=false;wheelClickTarget=null;wheelDragged=false;});
       zodiacWheel.addEventListener("pointerleave",event=>{
+        if(pinnedTooltip)return;
         if(event.relatedTarget===planetTooltip||planetTooltip.contains(event.relatedTarget))return;
+        if(event.relatedTarget===canvas)return;
         showPlanetTooltip(null,event);
       });
       planetTooltip.addEventListener("pointerleave",event=>{
+        if(pinnedTooltip)return;
         if(event.relatedTarget===zodiacWheel||zodiacWheel.contains(event.relatedTarget))return;
         showPlanetTooltip(null,event);
       });
       zodiacWheel.addEventListener("focusout",event=>{
-        if(!zodiacWheel.contains(event.relatedTarget)&&event.relatedTarget!==planetTooltip&&!planetTooltip.contains(event.relatedTarget))showPlanetTooltip(null,event);
+        if(!pinnedTooltip&&!zodiacWheel.contains(event.relatedTarget)&&event.relatedTarget!==planetTooltip&&!planetTooltip.contains(event.relatedTarget))showPlanetTooltip(null,event);
       });
-      dom("dayLoopToggle").addEventListener("click",()=>setDayLoop(!dayLoop));
       document.querySelectorAll(".step-btn").forEach(b=>b.addEventListener("click",()=>setStep(b)));
       dom("playTimeline").addEventListener("click",()=>{
         if(playback){clearInterval(playback);playback=null;dom("playTimeline").textContent="▶";return;}
